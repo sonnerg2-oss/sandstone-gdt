@@ -41,7 +41,23 @@
     .card-title { font-size: 13px; font-weight: 700; color: var(--ink-primary); margin: 0; }
     .card-sub { font-size: 11.5px; color: var(--ink-tertiary); margin-top: 2px; }
 
-    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+    .sim-mode-bar { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 12px; background: var(--bg-inset); padding: 4px; border-radius: var(--radius-control); border: 1px solid var(--border-hairline); }
+    .sim-mode-btn { flex: 1; min-width: 96px; border: none; background: transparent; color: var(--ink-secondary); font-size: 11.5px; font-weight: 600; padding: 6px 8px; border-radius: 6px; cursor: pointer; transition: 0.14s; text-align: center; }
+    .sim-mode-btn:hover { color: var(--ink-primary); }
+    .sim-mode-btn.active { background: var(--accent-bronze-dark); color: #fff; }
+    .rank-panel { margin-top: 10px; background: var(--bg-inset); border: 1px solid var(--border-hairline); border-radius: var(--radius-control); padding: 10px 12px; font-size: 11.5px; }
+    .rank-panel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+    .rank-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .rank-col-title { font-size: 10.5px; font-weight: 700; color: var(--ink-tertiary); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+    .rank-row { display: flex; justify-content: space-between; align-items: center; padding: 3px 0; border-bottom: 1px dashed var(--border-hairline); gap: 6px; }
+    .rank-row:last-child { border-bottom: none; }
+    .rank-row.is-selected { color: var(--accent-bronze-dark); font-weight: 700; }
+    .event-strip { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-hairline); }
+    .event-item { display: flex; gap: 10px; align-items: flex-start; padding: 6px 8px; border-radius: 7px; background: var(--bg-inset); border: 1px solid var(--border-hairline); margin-bottom: 6px; font-size: 11.5px; }
+    .event-item:last-child { margin-bottom: 0; }
+    .event-cat { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: var(--accent-bronze-soft); color: var(--accent-bronze-dark); white-space: nowrap; }
+    @media (max-width: 1320px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
     .kpi { border-right: 1px solid var(--border-hairline); padding-right: 10px; }
     .kpi:last-child { border-right: none; padding-right: 0; }
     .kpi-top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--ink-secondary); }
@@ -239,6 +255,7 @@
                 </div>
               </div>
               <div class="kpi-grid">
+                <div class="kpi"><div class="kpi-top"><span>Nominal GSYİH</span><span class="badge" id="kpiGdpBadge">USD</span></div><div class="kpi-val mono" id="kpiGdp">--</div><div id="sparkGdp"></div></div>
                 <div class="kpi"><div class="kpi-top"><span>Hayat Pahalılığı</span><span class="badge" id="kpiCpiBadge">2026</span></div><div class="kpi-val mono" id="kpiCpi">--</div><div id="sparkCpi"></div></div>
                 <div class="kpi"><div class="kpi-top"><span>Ekonomi Büyümesi</span><span class="badge badge-sage" id="kpiGrowthBadge">Yıllık</span></div><div class="kpi-val mono" id="kpiGrowth">--</div><div id="sparkGrowth"></div></div>
                 <div class="kpi"><div class="kpi-top"><span>İşsizlik Oranı</span><span class="badge" id="kpiUnempBadge">İşgücü</span></div><div class="kpi-val mono" id="kpiUnemp">--</div><div id="sparkUnemp"></div></div>
@@ -259,6 +276,7 @@
                   <button class="btn-subtle active" id="modeCpi" onclick="setChartMode('cpi')">Yıllık Enflasyon (%)</button>
                   <button class="btn-subtle" id="modeIndex" onclick="setChartMode('index')">2019 = 100 Birikimli</button>
                   <button class="btn-subtle" id="modeGov" onclick="setChartMode('gov')">Devlet Harcaması (%)</button>
+                  <button class="btn-subtle" id="modeGdp" onclick="setChartMode('gdp')">GSYİH ($ Mr)</button>
                   <span class="card-move-tools">
                     <button class="card-tool-btn" onclick="swapCardColumn('secChart')" title="Diğer sütuna taşı (Sol ↔ Sağ)">⇄</button>
                     <button class="card-tool-btn" data-wide-btn="secChart" onclick="toggleCardWide('secChart')" title="Tam genişlik / Normal sütun">⤢</button>
@@ -276,6 +294,16 @@
                   <span class="badge" id="govShareBadge">Bütçe / Ekonomi: --</span>
                 </div>
                 <div id="cofogBars"></div>
+              </div>
+              <div class="event-strip" id="policyEventsBox">
+                <div class="card-head" style="margin-bottom:8px">
+                  <div>
+                    <h3 class="card-title" id="eventsHeading">Politika &amp; Mevzuat Olayları (2019–2026)</h3>
+                    <div class="card-sub">Vergi, asgari ücret ve merkez bankası karar akışı</div>
+                  </div>
+                  <span class="badge" id="eventsCountBadge">0 olay</span>
+                </div>
+                <div id="policyEventsList"></div>
               </div>
             </div>
           </div>
@@ -339,10 +367,10 @@
                   <span class="card-drag-handle" title="Hesaplayıcı panelini sürükleyip başka bir konuma bırak">⋮⋮</span>
                   <div>
                     <h2 class="card-title" id="simTitle">Elime Net Ne Geçer? — Türkiye</h2>
-                    <div class="card-sub">Gelirini seç, vergi ve kesintilerden sonra cebine kalacak net parayı gör</div>
+                    <div class="card-sub" id="simSub">Rust WASM motoruyla maaş, vergi takozu, reel alım gücü, şirket ve kripto hesabı</div>
                   </div>
                 </div>
-                <div style="display:flex;gap:6px;align-items:center">
+                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
                   <button class="btn-subtle active" id="btnYearly" onclick="setPeriodMode('yearly')">Yıllık</button>
                   <button class="btn-subtle" id="btnMonthly" onclick="setPeriodMode('monthly')">Aylık</button>
                   <span class="card-move-tools">
@@ -351,25 +379,42 @@
                   </span>
                 </div>
               </div>
+
+              <div class="sim-mode-bar" id="simModeBar">
+                <button class="sim-mode-btn active" data-simmode="personal" onclick="setSimMode('personal')">Maaşlı Çalışan</button>
+                <button class="sim-mode-btn" data-simmode="corporate" onclick="setSimMode('corporate')">Şirket + Kâr Payı</button>
+                <button class="sim-mode-btn" data-simmode="capgains" onclick="setSimMode('capgains')">Kripto / Borsa Kazancı</button>
+              </div>
+
               <div class="sim-grid">
                 <div>
                   <div class="slider-block">
-                    <div style="display:flex;justify-content:space-between"><span>Brüt Kazancın (Dolar Karşılığı)</span><b class="mono" id="grossLabel">$60.000</b></div>
+                    <div style="display:flex;justify-content:space-between"><span id="sliderPrompt">Brüt Kazancın (Dolar Karşılığı)</span><b class="mono" id="grossLabel">$60.000</b></div>
                     <input type="range" id="grossSlider" min="12000" max="300000" step="2000" value="60000" />
                     <div class="mono" style="font-size:11px;color:var(--ink-tertiary);margin-top:4px" id="grossLocalHint">--</div>
                   </div>
-                  <div class="check-group">
+                  <div class="check-group" id="personalChecks">
                     <label><input type="checkbox" id="expatToggle" /> Yabancı çalışan (Expat) sigorta muafiyetini uygula</label>
-                    <label><input type="checkbox" id="corpToggle" /> Şirket sahibi gibi hesapla (Şirket vergisi + kâr payı)</label>
                     <label><input type="checkbox" id="rentToggle" checked /> Ortalama şehir kirasını net gelirden düş</label>
                   </div>
+                  <div class="check-group" id="capgainsChecks" style="display:none">
+                    <label><input type="radio" name="assetKind" value="crypto" id="assetCrypto" checked onchange="renderSimulator()" /> Kripto varlık gerçekleşen kazancı</label>
+                    <label><input type="radio" name="assetKind" value="equities" id="assetEquities" onchange="renderSimulator()" /> Borsa / Hisse senedi sermaye kazancı</label>
+                  </div>
                   <div class="compare-bars" id="compareBars"></div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+                    <button class="btn-subtle" id="btnRank100" onclick="toggleRank100()" title="Tüm 100 ülkeyi bu brüt USD gelir için Rust WASM ile anlık sırala">🌐 100 Ülke Net Sıralaması (WASM)</button>
+                    <span class="mono" style="font-size:11px;color:var(--ink-tertiary)" id="selectedRankPill"></span>
+                  </div>
+                  <div class="rank-panel" id="rank100Panel" style="display:none"></div>
                 </div>
                 <div>
                   <div class="result-box"><span style="font-size:11.5px;color:var(--ink-secondary)" id="lblEff">Gelirinin Vergiye Giden Kısmı</span><span class="mono" style="font-size:20px;font-weight:700;color:var(--accent-bronze-dark)" id="resEff">--</span></div>
-                  <div class="result-box"><span style="font-size:11.5px;color:var(--ink-secondary)">Cebine Kalan Net Para (USD)</span><span class="mono" style="font-size:19px;font-weight:700;color:var(--accent-sage)" id="resNetUsd">--</span></div>
+                  <div class="result-box"><span style="font-size:11.5px;color:var(--ink-secondary)" id="lblNetUsd">Cebine Kalan Net Para (USD)</span><span class="mono" style="font-size:19px;font-weight:700;color:var(--accent-sage)" id="resNetUsd">--</span></div>
                   <div class="result-box"><span style="font-size:11.5px;color:var(--ink-secondary)">Cebine Kalan (Yerel Para)</span><span class="mono" style="font-size:14px;font-weight:600" id="resNetLocal">--</span></div>
-                  <div class="result-box"><span style="font-size:11.5px;color:var(--ink-secondary)" id="lblAfterRent">Kira Sonrası Harcanabilir</span><span class="mono" style="font-size:14px;font-weight:600;color:var(--ink-primary)" id="resAfterRent">--</span></div>
+                  <div class="result-box" id="boxWedge"><span style="font-size:11.5px;color:var(--ink-secondary)" id="lblWedge">Toplam Vergi Takozu &amp; İşveren SGK</span><span class="mono" style="font-size:12.5px;font-weight:600;color:var(--ink-primary)" id="resWedge">--</span></div>
+                  <div class="result-box" id="boxRealNet"><span style="font-size:11.5px;color:var(--ink-secondary)" id="lblRealNet">2019 = 100 Reel Alım Gücü Neti</span><span class="mono" style="font-size:13px;font-weight:600;color:var(--accent-slate)" id="resRealNet">--</span></div>
+                  <div class="result-box" id="boxAfterRent"><span style="font-size:11.5px;color:var(--ink-secondary)" id="lblAfterRent">Kira Sonrası Harcanabilir</span><span class="mono" style="font-size:14px;font-weight:600;color:var(--ink-primary)" id="resAfterRent">--</span></div>
                   <div class="result-box"><span style="font-size:11.5px;color:var(--ink-secondary)">Kesinti Dökümü</span><span class="mono" style="font-size:11.5px;color:var(--accent-terracotta)" id="resDetail">--</span></div>
                 </div>
               </div>
@@ -399,6 +444,8 @@
               <span class="schema-pill"><b>taxes</b> (100 satır: iso3, cit_pct, vat_pct, crypto_pct, emp_ss_pct, er_ss_pct)</span>
               <span class="schema-pill"><b>macro</b> (4.000 satır: country_iso3, period, indicator_id, value, data_status, source)</span>
               <span class="schema-pill"><b>treaties</b> (DTA: source_iso3, target_iso3, effective_year, dividend_cap_pct)</span>
+              <span class="schema-pill"><b>policy_events</b> (Mevzuat: country_iso3, effective_date, category, title, delta_summary)</span>
+              <span class="schema-pill"><b>fx_rates</b> (Kurlar: currency, rate_local_per_usd, as_of_date)</span>
             </div>
 
             <div class="chips" id="sqlPresets">
@@ -408,6 +455,8 @@
               <button class="chip" onclick="loadPreset(3, this)">2022 vs 2026 Enflasyon Düşüşü (JOIN)</button>
               <button class="chip" onclick="loadPreset(4, this)">Pandemide (2020) Bütçesi En Çok Artanlar</button>
               <button class="chip" onclick="loadPreset(5, this)">Türkiye DTA Vergi Anlaşmaları</button>
+              <button class="chip" onclick="loadPreset(6, this)">Politika &amp; Mevzuat Kararları</button>
+              <button class="chip" onclick="loadPreset(7, this)">Yerel Asgari Ücret &amp; Canlı FX (JOIN)</button>
             </div>
 
             <textarea id="sqlEditor" class="sql-editor" spellcheck="false"></textarea>
@@ -457,13 +506,14 @@
   <script type="module">
     const SERIES_COLORS = ['#9A7B56', '#4E6E58', '#4A6572', '#A85545'];
     let wasmEngine = null, cache = null, selectedIso = 'TUR', comparedIsos = ['TUR', 'DEU', 'ARE'];
-    let activeFilter = 'ALL', chartMode = 'cpi', periodMode = 'yearly';
+    let activeFilter = 'ALL', chartMode = 'cpi', periodMode = 'yearly', simMode = 'personal', showRank100 = false;
     const PREFS_KEY = 'sandstone_gdt_list_prefs_v1';
     const ALL_COLUMNS = [
       { key: 'cit', label: 'Şirket V.', sortable: true, defaultOn: true },
       { key: 'vat', label: 'KDV', sortable: true, defaultOn: true },
       { key: 'crypto', label: 'Kripto', sortable: true, defaultOn: true },
       { key: 'cpi', label: 'Enflasyon', sortable: true, defaultOn: true },
+      { key: 'gdp', label: 'GSYİH ($ Mr)', sortable: true, defaultOn: false },
       { key: 'growth', label: 'Büyüme', sortable: true, defaultOn: false },
       { key: 'wage', label: 'Taban Ücret', sortable: true, defaultOn: false },
       { key: 'rent', label: 'Kira ($)', sortable: true, defaultOn: false },
@@ -739,7 +789,22 @@ LIMIT 15;`,
 FROM treaties tr
 JOIN countries c ON c.iso3 = tr.target_iso3
 WHERE tr.source_iso3 = 'TUR' OR tr.target_iso3 = 'TUR'
-ORDER BY tr.effective_year DESC;`
+ORDER BY tr.effective_year DESC;`,
+      `SELECT pe.effective_date AS tarih, pe.country_iso3 AS iso3,
+       c.name_tr AS ulke, pe.category AS kategori,
+       pe.title AS baslik, pe.delta_summary AS ozet
+FROM policy_events pe
+LEFT JOIN countries c ON c.iso3 = pe.country_iso3
+ORDER BY pe.effective_date DESC;`,
+      `SELECT c.iso3, c.name_tr AS ulke, c.currency AS para_birimi,
+       fx.rate_local_per_usd AS kur_per_usd,
+       c.min_wage_usd AS asgari_ucret_usd,
+       ROUND(c.min_wage_usd * fx.rate_local_per_usd, 0) AS yaklasik_yerel_asgari
+FROM countries c
+JOIN fx_rates fx ON c.currency = fx.currency
+WHERE c.min_wage_usd > 0
+ORDER BY c.min_wage_usd DESC
+LIMIT 25;`
     ];
 
     function showToast(msg) {
@@ -771,7 +836,20 @@ ORDER BY tr.effective_year DESC;`
       const sub = taxable * (Number(profile.subnational_flat_pct || 0) / 100);
       const ded = empSS + pit + sub;
       const net = Math.max(0, grossLocal - ded);
-      return { income_tax_local: pit.toFixed(2), subnational_tax_local: sub.toFixed(2), employee_social_local: empSS.toFixed(2), employer_social_local: erSS.toFixed(2), annual_net_local: net.toFixed(2), disposable_after_rent_local: (net - rentLocal).toFixed(2), effective_tax_rate_pct: (grossLocal > 0 ? (ded / grossLocal) * 100 : 0).toFixed(2) };
+      const employerCost = grossLocal + erSS;
+      const wedge = employerCost > 0 ? ((ded + erSS) / employerCost) * 100 : 0;
+      const realNet = cpiIndex > 0 ? net * (100 / cpiIndex) : net;
+      return {
+        income_tax_local: pit.toFixed(2),
+        subnational_tax_local: sub.toFixed(2),
+        employee_social_local: empSS.toFixed(2),
+        employer_social_local: erSS.toFixed(2),
+        annual_net_local: net.toFixed(2),
+        real_net_2019_local: realNet.toFixed(2),
+        disposable_after_rent_local: (net - rentLocal).toFixed(2),
+        effective_tax_rate_pct: (grossLocal > 0 ? (ded / grossLocal) * 100 : 0).toFixed(2),
+        total_tax_wedge_pct: wedge.toFixed(2)
+      };
     }
     function fallbackCorporate(profile, profitLocal) {
       const cit = profitLocal * (Number(profile.corporate_standard_pct) / 100);
@@ -779,8 +857,81 @@ ORDER BY tr.effective_year DESC;`
       const div = after * (Number(profile.dividend_withholding_pct) / 100);
       return { corporate_tax_local: cit.toFixed(2), dividend_withholding_local: div.toFixed(2), net_retained_or_distributed_local: (after - div).toFixed(2), effective_combined_rate_pct: (profitLocal > 0 ? ((cit + div) / profitLocal) * 100 : 0).toFixed(2) };
     }
-    function runPersonal(p, g, e, c, r) { return wasmEngine ? JSON.parse(wasmEngine.simulate_tax_json(JSON.stringify(p), g.toFixed(2), e, String(c), r.toFixed(2))) : fallbackPersonal(p, g, e, c, r); }
-    function runCorporate(p, pr) { return wasmEngine ? JSON.parse(wasmEngine.simulate_corporate_json(JSON.stringify(p), pr.toFixed(2), true)) : fallbackCorporate(p, pr); }
+    function fallbackCapitalGains(profile, gainLocal, isCrypto) {
+      const rate = Number(isCrypto ? profile.crypto_tax_pct : profile.capital_gains_pct);
+      const taxDue = gainLocal * (rate / 100);
+      return {
+        country_iso3: profile.country_iso3,
+        currency: profile.currency,
+        asset_type: isCrypto ? 'crypto' : 'equities',
+        realized_gain_local: gainLocal.toFixed(2),
+        tax_rate_pct: rate.toFixed(2),
+        tax_due_local: taxDue.toFixed(2),
+        net_gain_local: Math.max(0, gainLocal - taxDue).toFixed(2)
+      };
+    }
+    function fallbackCompareAllUsd(profiles, fxTable, annualUsd, isExpat) {
+      const rows = profiles.map(p => {
+        const rate = Number(fxTable.rates_local_per_usd[p.currency] || 1);
+        const sim = fallbackPersonal(p, annualUsd * rate, isExpat, 100, 0);
+        return {
+          country_iso3: p.country_iso3,
+          currency: p.currency,
+          fx_local_per_usd: rate.toFixed(4),
+          annual_gross_usd: annualUsd.toFixed(2),
+          annual_net_usd: (Number(sim.annual_net_local) / rate).toFixed(2),
+          annual_net_local: sim.annual_net_local,
+          effective_tax_rate_pct: sim.effective_tax_rate_pct,
+          total_tax_wedge_pct: sim.total_tax_wedge_pct
+        };
+      });
+      rows.sort((a, b) => Number(b.annual_net_usd) - Number(a.annual_net_usd));
+      return rows;
+    }
+    function runPersonal(p, g, e, c, r) {
+      if (wasmEngine?.simulate_tax_json) {
+        try { return JSON.parse(wasmEngine.simulate_tax_json(JSON.stringify(p), g.toFixed(2), e, String(c), r.toFixed(2))); } catch (_) {}
+      }
+      return fallbackPersonal(p, g, e, c, r);
+    }
+    function runCorporate(p, pr) {
+      if (wasmEngine?.simulate_corporate_json) {
+        try { return JSON.parse(wasmEngine.simulate_corporate_json(JSON.stringify(p), pr.toFixed(2), true)); } catch (_) {}
+      }
+      return fallbackCorporate(p, pr);
+    }
+    function runCapitalGains(p, gainLocal, isCrypto) {
+      if (wasmEngine?.simulate_capital_gains_json) {
+        try { return JSON.parse(wasmEngine.simulate_capital_gains_json(JSON.stringify(p), gainLocal.toFixed(2), isCrypto)); } catch (_) {}
+      }
+      return fallbackCapitalGains(p, gainLocal, isCrypto);
+    }
+    function runCompareAllUsd(annualUsd, isExpat) {
+      const profiles = Object.values(cache.tax_profiles);
+      if (wasmEngine?.compare_countries_json) {
+        try {
+          return JSON.parse(wasmEngine.compare_countries_json(JSON.stringify(profiles), JSON.stringify(cache.fx_rates), annualUsd.toFixed(2), isExpat));
+        } catch (_) {}
+      }
+      return fallbackCompareAllUsd(profiles, cache.fx_rates, annualUsd, isExpat);
+    }
+    function formatGdpCompact(bn) {
+      const n = Number(bn || 0);
+      if (n >= 1000) return `$${(n / 1000).toFixed(2)} Tn`;
+      if (n >= 1) return `$${Math.round(n).toLocaleString('tr-TR')} Mr`;
+      return `$${n.toFixed(1)} Mr`;
+    }
+    function eventCatTr(cat) {
+      return ({
+        income_tax: 'Gelir Vergisi',
+        corporate_tax: 'Kurumlar V.',
+        vat: 'KDV',
+        min_wage: 'Asgari Ücret',
+        central_bank: 'Merkez Bankası',
+        crypto: 'Kripto',
+        pandemic: 'Pandemi'
+      })[cat] || cat;
+    }
 
     function makeMiniSpark(vals, color = '#9A7B56', w = 96, h = 28) {
       if (!vals || vals.length < 2) return '';
@@ -928,12 +1079,31 @@ ORDER BY tr.effective_year DESC;`
           effective_year: t.effective_year, dividend_cap_pct: t.dividend_withholding_cap_pct
         }));
 
+        const eventsFlat = (cache.policy_events || []).map(ev => ({
+          event_id: ev.event_id,
+          country_iso3: ev.country_iso3,
+          effective_date: ev.effective_date,
+          category: ev.category,
+          title: ev.title,
+          delta_summary: ev.delta_summary,
+          source_url: ev.source_url
+        }));
+        const fxFlat = Object.entries(cache.fx_rates?.rates_local_per_usd || {}).map(([currency, rate]) => ({
+          currency,
+          rate_local_per_usd: Number(rate),
+          as_of_date: cache.fx_rates?.as_of_date || ''
+        }));
+
         await duckDb.registerFileText('countries.json', JSON.stringify(countriesFlat));
         await duckDb.registerFileText('taxes.json', JSON.stringify(taxesFlat));
         await duckDb.registerFileText('treaties.json', JSON.stringify(treatiesFlat));
+        await duckDb.registerFileText('policy_events.json', JSON.stringify(eventsFlat));
+        await duckDb.registerFileText('fx_rates.json', JSON.stringify(fxFlat));
         await duckConn.query(`CREATE TABLE countries AS SELECT * FROM read_json_auto('countries.json');`);
         await duckConn.query(`CREATE TABLE taxes AS SELECT * FROM read_json_auto('taxes.json');`);
         await duckConn.query(`CREATE TABLE treaties AS SELECT * FROM read_json_auto('treaties.json');`);
+        await duckConn.query(`CREATE TABLE policy_events AS SELECT * FROM read_json_auto('policy_events.json');`);
+        await duckConn.query(`CREATE TABLE fx_rates AS SELECT * FROM read_json_auto('fx_rates.json');`);
 
         let csvText = null;
         for (const u of ['./data/timeseries/macro_long_2019_2026.csv', '../data/timeseries/macro_long_2019_2026.csv']) {
@@ -946,7 +1116,7 @@ ORDER BY tr.effective_year DESC;`
 
         duckReady = true;
         dotEl.classList.add('live');
-        statusEl.textContent = 'DuckDB-Wasm: Canlı (4 Tablo Yüklü)';
+        statusEl.textContent = 'DuckDB-Wasm: Canlı (6 Tablo Yüklü)';
         runSqlQuery();
       } catch (err) {
         statusEl.textContent = 'DuckDB-Wasm çevrimdışı — Hazır Önizleme Modu';
@@ -1154,6 +1324,9 @@ ORDER BY tr.effective_year DESC;`
       const m = cache.macro_series[selectedIso];
       document.getElementById('kpiHeading').textContent = `Bir Bakışta Ekonomi — ${c.name_tr}`;
       document.getElementById('tickerFocus').innerHTML = `SEÇİLİ <b>${c.name_tr.toUpperCase()}</b>`;
+      document.getElementById('kpiGdp').textContent = formatGdpCompact(m.gdp_bn[7]);
+      document.getElementById('kpiGdpBadge').textContent = `#${c.rank}`;
+      document.getElementById('sparkGdp').innerHTML = makeMiniSpark(m.gdp_bn, '#9A7B56');
       document.getElementById('kpiCpi').textContent = `%${m.cpi_pct[7].toFixed(1)}`;
       document.getElementById('sparkCpi').innerHTML = makeMiniSpark(m.cpi_pct, m.cpi_pct[7] > 10 ? '#A85545' : '#9A7B56');
       document.getElementById('kpiGrowth').textContent = `${m.growth_pct[7] >= 0 ? '+' : ''}%${m.growth_pct[7].toFixed(1)}`;
@@ -1168,6 +1341,29 @@ ORDER BY tr.effective_year DESC;`
       document.getElementById('cofogBars').innerHTML = [['Sosyal & Diğer', cf.social_other, '#9A7B56'], ['Sağlık', cf.health, '#4E6E58'], ['Eğitim', cf.education, '#4A6572'], ['Savunma', cf.defense, '#A85545']].map(([l, p, col]) =>
         `<div class="cofog-row"><span style="color:var(--ink-secondary)">${l}</span><div class="cofog-track"><div class="cofog-fill" style="width:${p}%;background:${col}"></div></div><span class="mono" style="text-align:right;font-weight:600">%${p}</span></div>`
       ).join('');
+
+      // Policy events for selected country (fallback to global highlights if none recorded for selected ISO)
+      const allEvs = (cache.policy_events || []).slice().sort((a, b) => String(b.effective_date).localeCompare(String(a.effective_date)));
+      const countryEvs = allEvs.filter(e => e.country_iso3 === selectedIso);
+      const shownEvs = countryEvs.length ? countryEvs : allEvs.slice(0, 4);
+      document.getElementById('eventsHeading').textContent = countryEvs.length
+        ? `Politika & Mevzuat Olayları — ${c.name_tr}`
+        : `Küresel Politika & Mevzuat Akışı (${c.name_tr} kaydı yok)`;
+      document.getElementById('eventsCountBadge').textContent = `${shownEvs.length} kayıt`;
+      document.getElementById('policyEventsList').innerHTML = shownEvs.map(ev => {
+        const ec = cache.countries.find(x => x.iso3 === ev.country_iso3);
+        return `<div class="event-item">
+          <div style="min-width:74px" class="mono">
+            <div style="font-size:10.5px;color:var(--ink-tertiary)">${ev.effective_date}</div>
+            <span class="event-cat">${eventCatTr(ev.category)}</span>
+          </div>
+          <div style="flex:1">
+            <div style="font-weight:600;color:var(--ink-primary)">${countryEvs.length ? '' : (ec ? ec.name_tr + ' · ' : ev.country_iso3 + ' · ')}${ev.title}</div>
+            <div style="color:var(--ink-secondary);margin-top:2px">${ev.delta_summary}</div>
+          </div>
+          <a href="${ev.source_url}" target="_blank" rel="noopener" style="font-size:11px;color:var(--accent-bronze-dark);white-space:nowrap;text-decoration:none" title="Resmi kaynak">Kaynak ↗</a>
+        </div>`;
+      }).join('') || '<div style="font-size:11.5px;color:var(--ink-tertiary)">Kayıtlı olay bulunmuyor.</div>';
     }
 
     function computeNiceAxis(rawMin, rawMax, targetSteps = 4) {
@@ -1201,17 +1397,23 @@ ORDER BY tr.effective_year DESC;`
 
       const seriesList = comparedIsos.map((iso, idx) => {
         const c = cache.countries.find(x => x.iso3 === iso), m = cache.macro_series[iso];
+        const vals = chartMode === 'cpi' ? m.cpi_pct
+          : (chartMode === 'index' ? m.cpi_index_2019
+          : (chartMode === 'gov' ? m.gov_spend_gdp : m.gdp_bn));
         return {
           iso,
           name: c?.name_tr || iso,
-          vals: chartMode === 'cpi' ? m.cpi_pct : (chartMode === 'index' ? m.cpi_index_2019 : m.gov_spend_gdp),
+          vals,
           color: SERIES_COLORS[idx % SERIES_COLORS.length]
         };
       });
 
-      document.getElementById('chartLegend').innerHTML = seriesList.map(s =>
-        `<span><i class="legend-dot" style="background:${s.color}"></i><b>${s.name}</b> (${s.vals[7].toFixed(1)}${chartMode === 'index' ? ' endeks' : '%'})</span>`
-      ).join('');
+      document.getElementById('chartLegend').innerHTML = seriesList.map(s => {
+        const lastTxt = chartMode === 'gdp'
+          ? formatGdpCompact(s.vals[7])
+          : `${s.vals[7].toFixed(1)}${chartMode === 'index' ? ' endeks' : '%'}`;
+        return `<span><i class="legend-dot" style="background:${s.color}"></i><b>${s.name}</b> (${lastTxt})</span>`;
+      }).join('');
 
       const allVals = seriesList.flatMap(s => s.vals);
       const { minV, maxV, ticks } = computeNiceAxis(Math.min(...allVals), Math.max(...allVals), 4);
@@ -1222,7 +1424,9 @@ ORDER BY tr.effective_year DESC;`
       for (const v of ticks) {
         const y = yPos(v).toFixed(1);
         const isZero = v === 0 && minV < 0;
-        const label = chartMode === 'index' ? `${Math.round(v)}` : `${Number.isInteger(v) ? v : v.toFixed(1)}%`;
+        const label = chartMode === 'gdp'
+          ? (v >= 1000 ? `${(v / 1000).toFixed(1)}T` : `${Math.round(v)}B`)
+          : (chartMode === 'index' ? `${Math.round(v)}` : `${Number.isInteger(v) ? v : v.toFixed(1)}%`);
         gridSvg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${isZero ? '#CFC5B4' : '#E4DDD0'}" stroke-dasharray="${isZero ? '' : '3,3'}" stroke-width="${isZero ? '1.2' : '1'}"/>` +
           `<text x="${padL - 8}" y="${(Number(y) + 3.5).toFixed(1)}" text-anchor="end" font-size="10.5" fill="#8A8275" font-family="JetBrains Mono, monospace">${label}</text>`;
       }
@@ -1243,9 +1447,24 @@ ORDER BY tr.effective_year DESC;`
         return `<polyline points="${pts}" fill="none" stroke="${s.color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>${dots}`;
       }).join('');
 
+      const eventsByYear = {};
+      for (const ev of (cache.policy_events || [])) {
+        if (!comparedIsos.includes(ev.country_iso3)) continue;
+        const yr = Number(String(ev.effective_date).slice(0, 4));
+        if (yr >= 2019 && yr <= 2026) {
+          (eventsByYear[yr] = eventsByYear[yr] || []).push(ev);
+        }
+      }
+      const eventMarkersSvg = Object.entries(eventsByYear).map(([yrStr, evs]) => {
+        const idx = Number(yrStr) - 2019;
+        const cx = xPos(idx);
+        const cy = padT + 4;
+        return `<polygon points="${cx},${cy - 4} ${cx + 4},${cy} ${cx},${cy + 4} ${cx - 4},${cy}" fill="#755B3E" stroke="#FCFBF8" stroke-width="1"><title>${evs.map(e => e.title).join(' · ')}</title></polygon>`;
+      }).join('');
+
       const crosshairSvg = `<line id="chartCrosshair" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="#9A7B56" stroke-width="1" stroke-dasharray="3,3" opacity="0"/>`;
 
-      box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="display:block;width:100%;height:100%;overflow:visible">${gridSvg}${pandBand}${crosshairSvg}${linesSvg}${xLabels}<rect id="chartHitArea" x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="transparent" style="cursor:crosshair"/></svg><div class="chart-tooltip mono" id="chartTooltip"></div>`;
+      box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="display:block;width:100%;height:100%;overflow:visible">${gridSvg}${pandBand}${crosshairSvg}${linesSvg}${eventMarkersSvg}${xLabels}<rect id="chartHitArea" x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="transparent" style="cursor:crosshair"/></svg><div class="chart-tooltip mono" id="chartTooltip"></div>`;
 
       const hit = document.getElementById('chartHitArea');
       const tip = document.getElementById('chartTooltip');
@@ -1261,11 +1480,15 @@ ORDER BY tr.effective_year DESC;`
         box.querySelectorAll('.chart-dot').forEach(dot => {
           dot.setAttribute('r', Number(dot.dataset.i) === idx ? '5.2' : '3.4');
         });
-        const unit = chartMode === 'index' ? '' : '%';
-        const rowsHtml = seriesList.map(s =>
-          `<div class="chart-tooltip-row"><span><i class="legend-dot" style="background:${s.color}"></i>${s.name}</span><b>${s.vals[idx].toFixed(1)}${unit}</b></div>`
-        ).join('');
-        tip.innerHTML = `<div class="chart-tooltip-yr">${years[idx]} ${years[idx] === 2020 ? '· Pandemi' : (years[idx] >= 2025 ? '· Tahmin' : '')}</div>${rowsHtml}`;
+        const rowsHtml = seriesList.map(s => {
+          const valFmt = chartMode === 'gdp' ? formatGdpCompact(s.vals[idx]) : `${s.vals[idx].toFixed(1)}${chartMode === 'index' ? '' : '%'}`;
+          return `<div class="chart-tooltip-row"><span><i class="legend-dot" style="background:${s.color}"></i>${s.name}</span><b>${valFmt}</b></div>`;
+        }).join('');
+        const yrEvs = eventsByYear[years[idx]] || [];
+        const evHtml = yrEvs.length
+          ? `<div style="margin-top:5px;padding-top:4px;border-top:1px solid rgba(255,255,255,0.14);font-size:10.5px;color:#E7DCCB">◆ ${yrEvs.map(e => `${e.country_iso3}: ${e.title}`).join('<br/>◆ ')}</div>`
+          : '';
+        tip.innerHTML = `<div class="chart-tooltip-yr">${years[idx]} ${years[idx] === 2020 ? '· Pandemi' : (years[idx] >= 2025 ? '· Tahmin' : '')}</div>${rowsHtml}${evHtml}`;
         tip.classList.add('visible');
         const tipW = tip.offsetWidth || 160;
         const left = cx + 14 + tipW > W ? Math.max(padL, cx - tipW - 14) : cx + 14;
@@ -1420,6 +1643,7 @@ ORDER BY tr.effective_year DESC;`
         if (sortKey === 'vat') return (Number(ta.vat_standard_pct) - Number(tb.vat_standard_pct)) * dirMult;
         if (sortKey === 'crypto') return (Number(ta.crypto_tax_pct) - Number(tb.crypto_tax_pct)) * dirMult;
         if (sortKey === 'cpi') return (ma.cpi_pct[7] - mb.cpi_pct[7]) * dirMult;
+        if (sortKey === 'gdp') return (ma.gdp_bn[7] - mb.gdp_bn[7]) * dirMult;
         if (sortKey === 'growth') return (ma.growth_pct[7] - mb.growth_pct[7]) * dirMult;
         if (sortKey === 'wage') return (a.min_wage_usd_monthly - b.min_wage_usd_monthly) * dirMult;
         if (sortKey === 'rent') return (a.avg_rent_usd_monthly - b.avg_rent_usd_monthly) * dirMult;
@@ -1514,6 +1738,7 @@ ORDER BY tr.effective_year DESC;`
           if (col.key === 'vat') return `<td class="mono">%${Number(p.vat_standard_pct).toFixed(0)}</td>`;
           if (col.key === 'crypto') return `<td class="mono" style="color:${Number(p.crypto_tax_pct)===0?'var(--accent-sage)':'inherit'}">%${Number(p.crypto_tax_pct).toFixed(0)}</td>`;
           if (col.key === 'cpi') return `<td class="mono" style="color:${m.cpi_pct[7]>10?'var(--accent-terracotta)':'inherit'}">%${m.cpi_pct[7].toFixed(1)}</td>`;
+          if (col.key === 'gdp') return `<td class="mono">${formatGdpCompact(m.gdp_bn[7])}</td>`;
           if (col.key === 'growth') return `<td class="mono" style="color:${m.growth_pct[7]>=0?'var(--accent-sage)':'var(--accent-terracotta)'}">${m.growth_pct[7]>=0?'+':''}%${m.growth_pct[7].toFixed(1)}</td>`;
           if (col.key === 'wage') return `<td class="mono">$${c.min_wage_usd_monthly.toLocaleString('tr-TR')}</td>`;
           if (col.key === 'rent') return `<td class="mono">$${c.avg_rent_usd_monthly.toLocaleString('tr-TR')}</td>`;
@@ -1625,43 +1850,132 @@ ORDER BY tr.effective_year DESC;`
       const c = cache.countries.find(x => x.iso3 === selectedIso), p = cache.tax_profiles[selectedIso], m = cache.macro_series[selectedIso];
       const annualUsd = Number(document.getElementById('grossSlider').value), div = periodMode === 'monthly' ? 12 : 1;
       const fx = Number(cache.fx_rates.rates_local_per_usd[p.currency] || 1), grossLocal = annualUsd * fx;
-      const isExpat = document.getElementById('expatToggle').checked, isCorp = document.getElementById('corpToggle').checked, deductRent = document.getElementById('rentToggle').checked;
+      const isExpat = document.getElementById('expatToggle').checked;
+      const deductRent = document.getElementById('rentToggle').checked;
+      const isCrypto = document.getElementById('assetCrypto')?.checked ?? true;
       const annualRentLocal = deductRent ? (c.avg_rent_usd_monthly * 12 * fx) : 0;
 
+      document.getElementById('personalChecks').style.display = simMode === 'personal' ? 'flex' : 'none';
+      document.getElementById('capgainsChecks').style.display = simMode === 'capgains' ? 'flex' : 'none';
+      document.getElementById('boxWedge').style.display = simMode === 'personal' ? 'flex' : 'none';
+      document.getElementById('boxRealNet').style.display = simMode === 'personal' ? 'flex' : 'none';
+      document.getElementById('boxAfterRent').style.display = simMode === 'personal' ? 'flex' : 'none';
+
+      const promptMap = {
+        personal: 'Brüt Kazancın (Dolar Karşılığı)',
+        corporate: 'Yıllık Şirket Kârı (Dolar Karşılığı)',
+        capgains: isCrypto ? 'Gerçekleşen Kripto Kazancı (USD)' : 'Gerçekleşen Borsa Kazancı (USD)'
+      };
+      document.getElementById('sliderPrompt').textContent = promptMap[simMode];
       document.getElementById('simTitle').textContent = `Elime Net Ne Geçer? — ${c.name_tr}`;
-      document.getElementById('grossLabel').textContent = `$${Math.round(annualUsd / div).toLocaleString('tr-TR')}${periodMode==='monthly'?' / ay':' / yıl'}`;
+      document.getElementById('grossLabel').textContent = `$${Math.round(annualUsd / div).toLocaleString('tr-TR')}${periodMode === 'monthly' ? ' / ay' : ' / yıl'}`;
       document.getElementById('grossLocalHint').textContent = `Yaklaşık ${Math.round(grossLocal / div).toLocaleString('tr-TR')} ${p.currency} (1 USD = ${fx} ${p.currency})`;
 
-      if (isCorp) {
+      if (simMode === 'corporate') {
         const res = runCorporate(p, grossLocal), netLocal = Number(res.net_retained_or_distributed_local);
         document.getElementById('lblEff').textContent = 'Şirket + Kâr Payı Toplam Vergisi';
         document.getElementById('resEff').textContent = `%${Number(res.effective_combined_rate_pct).toFixed(1)}`;
+        document.getElementById('lblNetUsd').textContent = 'Ortağa Kalan Net Kâr (USD)';
         document.getElementById('resNetUsd').textContent = `$${Math.round((netLocal / fx) / div).toLocaleString('tr-TR')}`;
         document.getElementById('resNetLocal').textContent = `${Math.round(netLocal / div).toLocaleString('tr-TR')} ${p.currency}`;
-        document.getElementById('lblAfterRent').textContent = 'Kira Düşümü (Şirket Modunda Kapalı)';
-        document.getElementById('resAfterRent').textContent = '—';
-        document.getElementById('resDetail').textContent = `Şirket V.: ${Math.round(Number(res.corporate_tax_local)/div).toLocaleString('tr-TR')} + Stopaj: ${Math.round(Number(res.dividend_withholding_local)/div).toLocaleString('tr-TR')}`;
+        document.getElementById('resDetail').textContent = `Şirket V.: ${Math.round(Number(res.corporate_tax_local) / div).toLocaleString('tr-TR')} + Stopaj: ${Math.round(Number(res.dividend_withholding_local) / div).toLocaleString('tr-TR')}`;
+      } else if (simMode === 'capgains') {
+        const res = runCapitalGains(p, grossLocal, isCrypto);
+        const netLocal = Number(res.net_gain_local);
+        const taxLocal = Number(res.tax_due_local);
+        document.getElementById('lblEff').textContent = isCrypto ? 'Kripto Kazanç Vergisi Oranı' : 'Borsa Sermaye Kazancı Oranı';
+        document.getElementById('resEff').textContent = `%${Number(res.tax_rate_pct).toFixed(1)}`;
+        document.getElementById('lblNetUsd').textContent = 'Vergi Sonrası Net Kazanç (USD)';
+        document.getElementById('resNetUsd').textContent = `$${Math.round((netLocal / fx) / div).toLocaleString('tr-TR')}`;
+        document.getElementById('resNetLocal').textContent = `${Math.round(netLocal / div).toLocaleString('tr-TR')} ${p.currency}`;
+        document.getElementById('resDetail').textContent = `Ödenecek Vergi: ${Math.round(taxLocal / div).toLocaleString('tr-TR')} ${p.currency} ($${Math.round((taxLocal / fx) / div).toLocaleString('tr-TR')})`;
       } else {
-        const res = runPersonal(p, grossLocal, isExpat, m.cpi_index_2019[7], annualRentLocal), netLocal = Number(res.annual_net_local);
+        const cpi2019 = m.cpi_index_2019[7] || 100;
+        const res = runPersonal(p, grossLocal, isExpat, cpi2019, annualRentLocal);
+        const netLocal = Number(res.annual_net_local);
+        const erSsLocal = Number(res.employer_social_local || 0);
+        const erCostUsd = (grossLocal + erSsLocal) / fx;
+        const realNetLocal = Number(res.real_net_2019_local ?? (cpi2019 > 0 ? netLocal * (100 / cpi2019) : netLocal));
         document.getElementById('lblEff').textContent = 'Gelirinin Vergiye Giden Kısmı';
         document.getElementById('resEff').textContent = `%${Number(res.effective_tax_rate_pct).toFixed(1)}`;
+        document.getElementById('lblNetUsd').textContent = 'Cebine Kalan Net Para (USD)';
         document.getElementById('resNetUsd').textContent = `$${Math.round((netLocal / fx) / div).toLocaleString('tr-TR')}`;
         document.getElementById('resNetLocal').textContent = `${Math.round(netLocal / div).toLocaleString('tr-TR')} ${p.currency}`;
+        document.getElementById('resWedge').textContent = `%${Number(res.total_tax_wedge_pct || 0).toFixed(1)} · İşveren Maliyeti $${Math.round(erCostUsd / div).toLocaleString('tr-TR')}`;
+        document.getElementById('lblRealNet').textContent = `2019 = 100 Reel Alım Gücü (Endeks ${cpi2019.toFixed(0)})`;
+        document.getElementById('resRealNet').textContent = `${Math.round(realNetLocal / div).toLocaleString('tr-TR')} ${p.currency} ($${Math.round((realNetLocal / fx) / div).toLocaleString('tr-TR')})`;
         document.getElementById('lblAfterRent').textContent = deductRent ? `${c.reference_city} Kirası Sonrası Kalan` : 'Kira Düşülmeden Net';
         document.getElementById('resAfterRent').textContent = `$${Math.round((Number(res.disposable_after_rent_local) / fx) / div).toLocaleString('tr-TR')}`;
-        document.getElementById('resDetail').textContent = `Gelir V.: ${Math.round((Number(res.income_tax_local)+Number(res.subnational_tax_local))/div).toLocaleString('tr-TR')} + SGK: ${Math.round(Number(res.employee_social_local)/div).toLocaleString('tr-TR')}`;
+        document.getElementById('resDetail').textContent = `Gelir V.: ${Math.round((Number(res.income_tax_local) + Number(res.subnational_tax_local)) / div).toLocaleString('tr-TR')} + İşçi SGK: ${Math.round(Number(res.employee_social_local) / div).toLocaleString('tr-TR')} + İşveren SGK: ${Math.round(erSsLocal / div).toLocaleString('tr-TR')}`;
       }
+
       const compRows = comparedIsos.map((iso, idx) => {
         const cp = cache.tax_profiles[iso], cc = cache.countries.find(x => x.iso3 === iso), cfx = Number(cache.fx_rates.rates_local_per_usd[cp.currency] || 1);
-        const netUsd = isCorp ? Number(runCorporate(cp, annualUsd * cfx).net_retained_or_distributed_local) / cfx : Number(runPersonal(cp, annualUsd * cfx, isExpat, 100, 0).annual_net_local) / cfx;
+        let netUsd;
+        if (simMode === 'corporate') netUsd = Number(runCorporate(cp, annualUsd * cfx).net_retained_or_distributed_local) / cfx;
+        else if (simMode === 'capgains') netUsd = Number(runCapitalGains(cp, annualUsd * cfx, isCrypto).net_gain_local) / cfx;
+        else netUsd = Number(runPersonal(cp, annualUsd * cfx, isExpat, 100, 0).annual_net_local) / cfx;
         return { name: cc.name_tr, netUsd: netUsd / div, pct: Math.min(100, (netUsd / annualUsd) * 100), color: SERIES_COLORS[idx % SERIES_COLORS.length] };
       });
       document.getElementById('compareBars').innerHTML = `<div style="font-size:11.5px;font-weight:600;margin-bottom:6px;color:var(--ink-secondary)">Seçili Ülkelerde Eline Kalan Net (USD):</div>` + compRows.map(r =>
         `<div class="cbar-item"><div style="display:flex;justify-content:space-between"><span>${r.name}</span><b class="mono">$${Math.round(r.netUsd).toLocaleString('tr-TR')} (%${r.pct.toFixed(0)})</b></div><div class="cbar-track"><div class="cbar-fill" style="width:${r.pct.toFixed(1)}%;background:${r.color}"></div></div></div>`
       ).join('');
+
+      // 100-country WASM ranking calculation
+      const allRanked = runCompareAllUsd(annualUsd, isExpat);
+      const selIdx = allRanked.findIndex(r => r.country_iso3 === selectedIso);
+      const rankPill = document.getElementById('selectedRankPill');
+      if (rankPill) {
+        rankPill.textContent = selIdx !== -1 ? `${c.name_tr}: #${selIdx + 1} / ${allRanked.length}` : '';
+      }
+      const rankPanel = document.getElementById('rank100Panel');
+      if (rankPanel) {
+        rankPanel.style.display = showRank100 ? 'block' : 'none';
+        if (showRank100) {
+          const fmtRow = (r, pos) => {
+            const cc = cache.countries.find(x => x.iso3 === r.country_iso3);
+            const isSel = r.country_iso3 === selectedIso;
+            return `<div class="rank-row ${isSel ? 'is-selected' : ''}" style="cursor:pointer" onclick="selectCountry('${r.country_iso3}')">
+              <span><b>#${pos}</b> ${cc?.name_tr || r.country_iso3}</span>
+              <span class="mono">$${Math.round(Number(r.annual_net_usd) / div).toLocaleString('tr-TR')} <span style="color:var(--ink-tertiary)">(%${Number(r.effective_tax_rate_pct).toFixed(0)})</span></span>
+            </div>`;
+          };
+          const top5 = allRanked.slice(0, 5).map((r, i) => fmtRow(r, i + 1)).join('');
+          const bottom5 = allRanked.slice(-5).reverse().map((r, i) => fmtRow(r, allRanked.length - i)).join('');
+          const selRow = selIdx >= 5 && selIdx < allRanked.length - 5
+            ? `<div style="margin-top:8px;padding-top:6px;border-top:1px solid var(--border-strong)">${fmtRow(allRanked[selIdx], selIdx + 1)}</div>` : '';
+          rankPanel.innerHTML = `
+            <div class="rank-panel-head">
+              <b>100 Ülke Net Maaş Sıralaması (${Math.round(annualUsd / div).toLocaleString('tr-TR')} USD brüt · ${isExpat ? 'Expat' : 'Standart'})</b>
+              <span class="badge badge-sage">${wasmEngine ? 'Rust WASM' : 'JS Yedek'}</span>
+            </div>
+            <div class="rank-grid">
+              <div><div class="rank-col-title">En Yüksek Net (İlk 5)</div>${top5}</div>
+              <div><div class="rank-col-title">En Yüksek Vergi (Son 5)</div>${bottom5}</div>
+            </div>${selRow}`;
+        }
+      }
     }
 
-    window.setChartMode = m => { chartMode = m; ['modeCpi','modeIndex','modeGov'].forEach(id => document.getElementById(id).classList.remove('active')); document.getElementById(m==='cpi'?'modeCpi':(m==='index'?'modeIndex':'modeGov')).classList.add('active'); renderChart(); };
+    window.renderSimulator = renderSimulator;
+    window.setSimMode = m => {
+      simMode = m;
+      document.querySelectorAll('#simModeBar .sim-mode-btn').forEach(b => b.classList.toggle('active', b.dataset.simmode === m));
+      renderSimulator();
+    };
+    window.selectCountry = iso => { selectedIso = iso; saveListPrefs(); renderAll(); };
+    window.toggleRank100 = () => {
+      showRank100 = !showRank100;
+      document.getElementById('btnRank100').classList.toggle('active', showRank100);
+      renderSimulator();
+    };
+    window.setChartMode = m => {
+      chartMode = m;
+      const map = { cpi: 'modeCpi', index: 'modeIndex', gov: 'modeGov', gdp: 'modeGdp' };
+      Object.values(map).forEach(id => document.getElementById(id)?.classList.remove('active'));
+      document.getElementById(map[m] || 'modeCpi')?.classList.add('active');
+      renderChart();
+    };
     window.setPeriodMode = m => { periodMode = m; document.getElementById('btnYearly').classList.toggle('active', m==='yearly'); document.getElementById('btnMonthly').classList.toggle('active', m==='monthly'); renderSimulator(); };
     window.swapCardColumn = cardId => {
       const inLeft = panelLayout.left.includes(cardId);
@@ -1805,17 +2119,23 @@ ORDER BY tr.effective_year DESC;`
       if (menu) menu.classList.remove('open');
     });
     window.openDrawer = iso => {
-      const c = cache.countries.find(x => x.iso3 === iso), p = cache.tax_profiles[iso];
+      const c = cache.countries.find(x => x.iso3 === iso), p = cache.tax_profiles[iso], m = cache.macro_series[iso];
       document.getElementById('drTier').textContent = c.tier === 1 ? 'İlk 30 — Tam Detaylı Model' : `Kademe ${c.tier} — Standart Model`;
       document.getElementById('drName').textContent = `${c.name_tr} (${c.iso3})`;
-      document.getElementById('drMeta').textContent = `${c.reference_city} · ${c.currency} · ${c.region}`;
+      document.getElementById('drMeta').textContent = `#${c.rank} Ekonomi · ${c.reference_city} · ${c.currency} · ${c.region}`;
       const treaties = cache.treaties.filter(t => t.source_iso3 === iso || t.target_iso3 === iso);
+      const events = (cache.policy_events || []).filter(e => e.country_iso3 === iso);
+      const gdp19 = m?.gdp_bn?.[0] || 0, gdp26 = m?.gdp_bn?.[7] || 0;
+      const gdpDelta = gdp19 > 0 ? (((gdp26 - gdp19) / gdp19) * 100).toFixed(0) : '—';
       document.getElementById('drBody').innerHTML = `
+        <div class="result-box"><span>2026 Nominal GSYİH (2019→2026)</span><b class="mono">${formatGdpCompact(gdp26)} (${gdpDelta !== '—' ? (Number(gdpDelta) >= 0 ? '+' : '') + gdpDelta + '%' : '—'})</b></div>
         <div class="result-box"><span>Şirket Vergisi / KDV</span><b class="mono">%${Number(p.corporate_standard_pct)} / %${Number(p.vat_standard_pct)}</b></div>
         <div class="result-box"><span>Kripto / Borsa Kazanç Vergisi</span><b class="mono">%${Number(p.crypto_tax_pct)} / %${Number(p.capital_gains_pct)}</b></div>
         <div class="result-box"><span>Çalışan / İşveren Sigorta Payı</span><b class="mono">%${Number(p.social_security.employee_rate_pct)} / %${Number(p.social_security.employer_rate_pct)}</b></div>
+        <div class="result-box"><span>Expat Sigorta Muafiyeti</span><b class="mono">${p.social_security.expat_exempt ? 'Var (Muaf)' : 'Yok'}</b></div>
         <div class="result-box"><span>Ortalama Şehir Kirası (Aylık)</span><b class="mono">$${c.avg_rent_usd_monthly.toLocaleString('tr-TR')}</b></div>
         <div style="margin:14px 0"><div style="font-size:12px;font-weight:700;margin-bottom:6px">Kazanç Arttıkça Değişen Gelir Vergisi Dilimleri (${p.currency})</div>${p.income_brackets.map(b => `<span class="bracket-chip mono">${b.up_to_local ? '≤ ' + Number(b.up_to_local).toLocaleString('tr-TR') : 'Üst Dilim'}: <b>%${Number(b.rate_pct)}</b></span>`).join('')}</div>
+        ${events.length ? `<div style="margin:14px 0"><div style="font-size:12px;font-weight:700;margin-bottom:6px">Politika &amp; Mevzuat Olayları</div>${events.map(ev => `<div class="event-item"><div style="flex:1"><div class="mono" style="font-size:10.5px;color:var(--ink-tertiary)">${ev.effective_date} · ${eventCatTr(ev.category)}</div><div style="font-weight:600">${ev.title}</div><div style="color:var(--ink-secondary)">${ev.delta_summary}</div></div></div>`).join('')}</div>` : ''}
         ${treaties.length ? `<div style="margin:14px 0"><div style="font-size:12px;font-weight:700;margin-bottom:4px">Çifte Vergiyi Önleme Anlaşmaları</div>${treaties.map(t=>`<div style="font-size:12px;color:var(--ink-secondary)">• ${t.source_iso3} ↔ ${t.target_iso3} (${t.effective_year}) · Temettü tavanı %${t.dividend_withholding_cap_pct}</div>`).join('')}</div>` : ''}
         <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border-hairline);font-size:12px;color:var(--ink-secondary)">Resmi Devlet Kaynağı: <a href="${p.source_url}" target="_blank" rel="noopener" style="color:var(--accent-bronze-dark);word-break:break-all">${p.source_url}</a></div>`;
       document.getElementById('drawerBackdrop').classList.add('open'); document.getElementById('countryDrawer').classList.add('open');
@@ -1823,7 +2143,7 @@ ORDER BY tr.effective_year DESC;`
     window.closeDrawer = () => { document.getElementById('drawerBackdrop').classList.remove('open'); document.getElementById('countryDrawer').classList.remove('open'); };
     document.getElementById('searchInput').addEventListener('input', renderScreener);
     document.getElementById('grossSlider').addEventListener('input', renderSimulator);
-    ['expatToggle','corpToggle','rentToggle'].forEach(id => document.getElementById(id).addEventListener('change', renderSimulator));
+    ['expatToggle','rentToggle'].forEach(id => document.getElementById(id).addEventListener('change', renderSimulator));
     document.querySelectorAll('#filterChips .chip').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('#filterChips .chip').forEach(b => b.classList.remove('active')); btn.classList.add('active'); activeFilter = btn.dataset.filter; renderScreener(); }));
     if (typeof ResizeObserver !== 'undefined') {
       const ro = new ResizeObserver(() => { if (cache) renderChart(); });
