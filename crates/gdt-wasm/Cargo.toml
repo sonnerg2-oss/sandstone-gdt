@@ -14,3 +14,6 @@ rust_decimal.workspace = true
 serde_json.workspace = true
 wasm-bindgen.workspace = true
 console_error_panic_hook.workspace = true
+
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = false
