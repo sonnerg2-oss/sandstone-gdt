@@ -8,9 +8,15 @@ use std::fs;
 use std::path::Path;
 
 fn main() -> Result<()> {
-    let manifest: Top100Manifest = serde_json::from_str(&fs::read_to_string("catalog/top100_manifest.json").context("Missing manifest")?)?;
-    let fx_rates: FxRateTable = serde_json::from_str(&fs::read_to_string("data/fx/fx_rates_2026.json").context("Missing FX")?)?;
-    let network: BilateralNetwork = serde_json::from_str(&fs::read_to_string("data/networks/tax_treaties.json").context("Missing treaties")?)?;
+    let manifest: Top100Manifest = serde_json::from_str(
+        &fs::read_to_string("catalog/top100_manifest.json").context("Missing manifest")?,
+    )?;
+    let fx_rates: FxRateTable = serde_json::from_str(
+        &fs::read_to_string("data/fx/fx_rates_2026.json").context("Missing FX")?,
+    )?;
+    let network: BilateralNetwork = serde_json::from_str(
+        &fs::read_to_string("data/networks/tax_treaties.json").context("Missing treaties")?,
+    )?;
 
     let mut tax_profiles = BTreeMap::new();
     for entry in fs::read_dir(Path::new("data/rules/taxes"))? {
@@ -22,7 +28,10 @@ fn main() -> Result<()> {
     }
 
     let mut policy_events = Vec::new();
-    for line in fs::read_to_string("data/events/policy_changes.jsonl")?.lines().filter(|l| !l.trim().is_empty()) {
+    for line in fs::read_to_string("data/events/policy_changes.jsonl")?
+        .lines()
+        .filter(|l| !l.trim().is_empty())
+    {
         policy_events.push(serde_json::from_str::<PolicyEvent>(line)?);
     }
 
@@ -31,7 +40,10 @@ fn main() -> Result<()> {
     for rec in rdr.deserialize::<TimeseriesObservation>() {
         let obs = rec?;
         if let (Ok(yr), Some(val)) = (obs.period.parse::<u16>(), obs.value) {
-            by_iso_ind.entry((obs.country_iso3.as_str().to_string(), obs.indicator_id)).or_default().insert(yr, val);
+            by_iso_ind
+                .entry((obs.country_iso3.as_str().to_string(), obs.indicator_id))
+                .or_default()
+                .insert(yr, val);
         }
     }
 
@@ -41,10 +53,13 @@ fn main() -> Result<()> {
         let iso = c.iso3.as_str().to_string();
         let get_vec = |ind: &str, div: f64| -> Vec<f64> {
             let m = by_iso_ind.get(&(iso.clone(), ind.to_string()));
-            years.iter().map(|y| {
-                let v = m.and_then(|x| x.get(y)).copied().unwrap_or(0.0) / div;
-                (v * 100.0).round() / 100.0
-            }).collect()
+            years
+                .iter()
+                .map(|y| {
+                    let v = m.and_then(|x| x.get(y)).copied().unwrap_or(0.0) / div;
+                    (v * 100.0).round() / 100.0
+                })
+                .collect()
         };
         let cpi_pct = get_vec("macro.inflation_cpi_pct", 1.0);
         let mut cpi_idx = vec![100.0];
@@ -52,23 +67,38 @@ fn main() -> Result<()> {
             let prev = *cpi_idx.last().unwrap_or(&100.0);
             cpi_idx.push(((prev * (1.0 + pct / 100.0)) * 10.0).round() / 10.0);
         }
-        macro_series.insert(iso, CountryMacroSeries {
-            years: years.clone(), gdp_bn: get_vec("macro.gdp_nominal_usd", 1e9), cpi_pct,
-            cpi_index_2019: cpi_idx, growth_pct: get_vec("macro.gdp_real_growth_pct", 1.0),
+        let series = CountryMacroSeries {
+            years: years.clone(),
+            gdp_bn: get_vec("macro.gdp_nominal_usd", 1e9),
+            cpi_pct,
+            cpi_index_2019: cpi_idx,
+            growth_pct: get_vec("macro.gdp_real_growth_pct", 1.0),
             gov_spend_gdp: get_vec("fiscal.gov_spending_pct_gdp", 1.0),
-            unemployment_pct: get_vec("labor.unemployment_pct", 1.0), population_m: 0.0,
-        });
+            unemployment_pct: get_vec("labor.unemployment_pct", 1.0),
+            population_m: 0.0,
+        };
+        macro_series.insert(iso, series);
     }
 
     let cache = TerminalCache {
-        schema_version: "2.0.0".to_string(), generated_at: "2026-12-12T15:30:00Z".to_string(),
-        baseline_year: manifest.baseline_year, horizon: manifest.target_horizon,
-        total_countries: manifest.countries.len(), tax_profiles_count: tax_profiles.len(),
-        fx_rates, countries: manifest.countries, tax_profiles, macro_series,
-        policy_events, treaties: network.treaties,
+        schema_version: "2.0.0".to_string(),
+        generated_at: "2026-12-12T15:30:00Z".to_string(),
+        baseline_year: manifest.baseline_year,
+        horizon: manifest.target_horizon,
+        total_countries: manifest.countries.len(),
+        tax_profiles_count: tax_profiles.len(),
+        fx_rates,
+        countries: manifest.countries,
+        tax_profiles,
+        macro_series,
+        policy_events,
+        treaties: network.treaties,
     };
     fs::create_dir_all("data/cache")?;
     fs::write("data/cache/terminal_cache.v1.json", serde_json::to_string(&cache)?)?;
-    println!("[gdt-cache-builder] Built terminal_cache.v1.json ({} countries, {} profiles).", cache.total_countries, cache.tax_profiles_count);
+    println!(
+        "[gdt-cache-builder] Built terminal_cache.v1.json ({} countries, {} profiles).",
+        cache.total_countries, cache.tax_profiles_count
+    );
     Ok(())
 }
