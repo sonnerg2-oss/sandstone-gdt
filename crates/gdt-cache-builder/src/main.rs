@@ -80,9 +80,10 @@ fn main() -> Result<()> {
         macro_series.insert(iso, series);
     }
 
+    let generated_at = fx_rates.as_of_date.to_string();
     let cache = TerminalCache {
         schema_version: "2.0.0".to_string(),
-        generated_at: "2026-12-12T15:30:00Z".to_string(),
+        generated_at,
         baseline_year: manifest.baseline_year,
         horizon: manifest.target_horizon,
         total_countries: manifest.countries.len(),
@@ -95,10 +96,13 @@ fn main() -> Result<()> {
         treaties: network.treaties,
     };
     fs::create_dir_all("data/cache")?;
-    fs::write("data/cache/terminal_cache.v1.json", serde_json::to_string(&cache)?)?;
+    fs::write(
+        "data/cache/terminal_cache.v1.json",
+        serde_json::to_string(&cache)?,
+    )?;
     println!(
-        "[gdt-cache-builder] Built terminal_cache.v1.json ({} countries, {} profiles).",
-        cache.total_countries, cache.tax_profiles_count
+        "[gdt-cache-builder] Built terminal_cache.v1.json ({} countries, {} profiles, as_of: {}).",
+        cache.total_countries, cache.tax_profiles_count, cache.generated_at
     );
     Ok(())
 }

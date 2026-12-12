@@ -209,6 +209,7 @@
         </div>
         <div class="ticker mono" style="align-items:center">
           <span>KAPSAM <b>100/100 ÜLKE</b></span>
+          <span id="tickerSyncDate" title="Son veri ve kur senkronizasyon tarihi">SENKRON <b>--</b></span>
           <span id="tickerFx">KUR <b>ECB REF</b></span>
           <span id="tickerFocus">SEÇİLİ <b>TÜRKİYE</b></span>
           <button class="btn-subtle" style="padding:3px 8px;font-size:11px" onclick="resetPanelLayout()" title="Sürüklediğiniz panel/tablo yerleşimini varsayılana döndür">↺ Ekran Düzenini Sıfırla</button>
@@ -789,6 +790,35 @@ ORDER BY tr.effective_year DESC;`
     }
     function regimeLabelTr(r) { return ({ Statutory: 'Yasal asgari ücret', CollectiveBargaining: 'Toplu sözleşme tabanı', Regional: 'Bölgesel / eyalet bazlı', None: 'Yasal taban yok (piyasa)' })[r] || r; }
 
+    function formatSyncDateTr(raw) {
+      if (!raw) return '—';
+      const iso = String(raw).slice(0, 10);
+      const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return iso;
+      const months = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+      const mo = Number(m[2]) - 1;
+      return `${Number(m[3])} ${months[mo] || m[2]} ${m[1]}`;
+    }
+
+    function updateSyncTicker(liveMode = null) {
+      if (!cache) return;
+      const rawDate = cache.fx_rates?.as_of_date || cache.generated_at || '';
+      const isoDate = String(rawDate).slice(0, 10);
+      const label = formatSyncDateTr(isoDate);
+      const syncEl = document.getElementById('tickerSyncDate');
+      const fxEl = document.getElementById('tickerFx');
+      if (syncEl) {
+        const tag = liveMode ? `<b style="color:var(--accent-sage)">${label} · CANLI</b>` : `<b>${label}</b>`;
+        syncEl.innerHTML = `SENKRON ${tag}`;
+        syncEl.title = `Veri önbelleği as_of_date: ${isoDate}`;
+      }
+      if (fxEl) {
+        fxEl.innerHTML = liveMode === 'ecb'
+          ? `KUR <b style="color:var(--accent-sage)">ECB CANLI (${label})</b>`
+          : `KUR <b>ECB (${label})</b>`;
+      }
+    }
+
     // LIVE BROWSER DATA FETCHERS (ECB Frankfurter + World Bank v2 CORS APIs)
     window.fetchLiveEcb = async () => {
       if (!cache) return;
@@ -804,7 +834,8 @@ ORDER BY tr.effective_year DESC;`
           count++;
         }
         cache.fx_rates.as_of_date = data.date || cache.fx_rates.as_of_date;
-        document.getElementById('tickerFx').innerHTML = `KUR <b>ECB CANLI (${data.date})</b>`;
+        cache.generated_at = cache.fx_rates.as_of_date;
+        updateSyncTicker('ecb');
         renderSimulator();
         showToast(`Avrupa Merkez Bankası'ndan ${count} güncel döviz kuru alındı (${data.date}).`);
       } catch (err) {
@@ -846,7 +877,10 @@ ORDER BY tr.effective_year DESC;`
         const idx = [100.0];
         for (let i = 1; i < cpi.length; i++) idx.push(Number((idx[i - 1] * (1 + cpi[i] / 100)).toFixed(1)));
         cache.macro_series[selectedIso].cpi_index_2019 = idx;
-        document.getElementById('kpiSub').textContent = `Dünya Bankası canlı API ile güncellendi (${updatedPoints} gözlem noktası)`;
+        const todayIso = new Date().toISOString().slice(0, 10);
+        cache.generated_at = todayIso;
+        document.getElementById('kpiSub').textContent = `Dünya Bankası canlı API ile güncellendi (${updatedPoints} gözlem · ${formatSyncDateTr(todayIso)})`;
+        updateSyncTicker('wb');
         renderAll();
         showToast(`${c.name_tr} için Dünya Bankası'ndan ${updatedPoints} gerçek veri noktası güncellendi.`);
       } catch (err) {
@@ -1106,6 +1140,7 @@ ORDER BY tr.effective_year DESC;`
       ensureCustomOrder();
       if (!cache.countries.some(c => c.iso3 === selectedIso)) selectedIso = 'TUR';
       document.getElementById('btnPinToggle').classList.toggle('active', pinSelected);
+      updateSyncTicker();
       applyPanelLayout();
       setupCardDragAndDrop();
       renderColPicker();
