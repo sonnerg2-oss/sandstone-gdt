@@ -209,6 +209,14 @@
     .drawer { position: fixed; top: 0; right: -440px; width: 420px; max-width: 92vw; height: 100vh; background: var(--bg-card); border-left: 1px solid var(--border-strong); padding: 22px; overflow-y: auto; z-index: 50; transition: right 0.22s ease; box-shadow: -8px 0 24px rgba(31,29,26,0.08); }
     .drawer.open { right: 0; }
     .bracket-chip { display: inline-block; font-size: 11.5px; padding: 4px 9px; margin: 4px 5px 0 0; border-radius: 6px; background: var(--bg-inset); border: 1px solid var(--border-hairline); }
+    .qual-badge { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 99px; white-space: nowrap; }
+    .qual-free { background: var(--accent-sage-soft); color: var(--accent-sage); }
+    .qual-reg { background: var(--accent-bronze-soft); color: var(--accent-bronze-dark); }
+    .qual-rest { background: rgba(168, 85, 69, 0.12); color: var(--accent-terracotta); }
+    .qual-ban { background: rgba(168, 85, 69, 0.24); color: #7C2D1F; }
+    .qual-bar-row { display: grid; grid-template-columns: 122px 1fr 42px; align-items: center; gap: 8px; font-size: 11.5px; margin-bottom: 6px; }
+    .flow-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 7px 9px; border-radius: 7px; background: var(--bg-inset); border: 1px solid var(--border-hairline); margin-bottom: 6px; font-size: 11.5px; }
+    .flow-item:last-child { margin-bottom: 0; }
 
     @media (max-width: 1100px) { .bento { grid-template-columns: 1fr; } .kpi-grid { grid-template-columns: repeat(2, 1fr); } .sim-grid { grid-template-columns: 1fr; } }
   </style>
@@ -387,6 +395,7 @@
                 <button class="chip" data-filter="LOWCIT">Şirket V. &lt; %20</button>
                 <button class="chip" data-filter="EUROPE">Avrupa</button>
                 <button class="chip" data-filter="MENA">Körfez &amp; MENA</button>
+                <button class="chip" data-filter="NOMAD">Dijital Göçebe</button>
               </div>
               <div class="table-wrap">
                 <table>
@@ -498,6 +507,9 @@
               <button class="chip" data-mapmetric="ppp" onclick="setMapMetric('ppp')">Kişi Başı SAGP ($)</button>
               <button class="chip" data-mapmetric="debt" onclick="setMapMetric('debt')">Kamu Borcu (% GSYİH)</button>
               <button class="chip" data-mapmetric="reserves" onclick="setMapMetric('reserves')">Döviz &amp; Altın Rezervi</button>
+              <button class="chip" data-mapmetric="rol" onclick="setMapMetric('rol')">Hukukun Üstünlüğü (WGI)</button>
+              <button class="chip" data-mapmetric="cpi_gov" onclick="setMapMetric('cpi_gov')">Yolsuzluk Algısı (CPI)</button>
+              <button class="chip" data-mapmetric="crypto_stat" onclick="setMapMetric('crypto_stat')">Kripto Yasal Statüsü</button>
             </div>
 
             <div class="map-stage" id="mapStage">
@@ -576,6 +588,8 @@
               <span class="schema-pill"><b>treaties</b> (DTA: source_iso3, target_iso3, effective_year, dividend_cap_pct)</span>
               <span class="schema-pill"><b>policy_events</b> (Mevzuat: country_iso3, effective_date, category, title, delta_summary)</span>
               <span class="schema-pill"><b>fx_rates</b> (Kurlar: currency, rate_local_per_usd, as_of_date)</span>
+              <span class="schema-pill"><b>qualitative</b> (Katman 6: iso3, rule_of_law, corruption_cpi, tax_competitiveness, crypto_status, digital_nomad_visa)</span>
+              <span class="schema-pill"><b>bilateral_flows</b> (Katman 4: source_iso3, target_iso3, relation_type, annual_volume_usd_bn, migrant_stock_k)</span>
             </div>
 
             <div class="chips" id="sqlPresets">
@@ -589,6 +603,8 @@
               <button class="chip" onclick="loadPreset(7, this)">Yerel Asgari Ücret &amp; Canlı FX (JOIN)</button>
               <button class="chip" onclick="loadPreset(8, this)">Kamu Borcu &amp; Bütçe Dengesi (2025/26)</button>
               <button class="chip" onclick="loadPreset(9, this)">Döviz Rezervi &amp; SAGP Liderleri</button>
+              <button class="chip" onclick="loadPreset(10, this)">Hukuk + Düşük Vergi + Dijital Göçebe</button>
+              <button class="chip" onclick="loadPreset(11, this)">En Büyük Dış Ticaret &amp; Göç Koridorları</button>
             </div>
 
             <textarea id="sqlEditor" class="sql-editor" spellcheck="false"></textarea>
@@ -655,6 +671,9 @@
       { key: 'growth', label: 'Büyüme', sortable: true, defaultOn: false },
       { key: 'wage', label: 'Taban Ücret', sortable: true, defaultOn: false },
       { key: 'rent', label: 'Kira ($)', sortable: true, defaultOn: false },
+      { key: 'rol', label: 'Hukuk (WGI)', sortable: true, defaultOn: false },
+      { key: 'cpi_gov', label: 'Yolsuzluk CPI', sortable: true, defaultOn: false },
+      { key: 'crypto_stat', label: 'Kripto Statü', sortable: true, defaultOn: false },
       { key: 'spark', label: 'Gidişat', sortable: false, defaultOn: true },
     ];
     const DEFAULT_PANEL_LAYOUT = { top: [], left: ['secKpi', 'secChart'], right: ['secScreener', 'secSim'], bottom: [] };
@@ -964,7 +983,25 @@ JOIN countries c ON c.iso3 = r.country_iso3
 WHERE r.indicator_id = 'monetary.fx_reserves_usd' AND r.value IS NOT NULL
 QUALIFY ROW_NUMBER() OVER (PARTITION BY r.country_iso3 ORDER BY r.period DESC) = 1
 ORDER BY rezerv_milyar_usd DESC
-LIMIT 20;`
+LIMIT 20;`,
+      `SELECT c.iso3, c.name_tr AS ulke, q.rule_of_law AS hukuk_skoru,
+       q.corruption_cpi AS yolsuzluk_cpi, q.crypto_status AS kripto_statu,
+       t.cit_pct AS sirket_v, q.digital_nomad_visa AS gocebe_vizesi
+FROM qualitative q
+JOIN countries c ON c.iso3 = q.iso3
+JOIN taxes t ON t.iso3 = q.iso3
+WHERE q.digital_nomad_visa = TRUE AND q.rule_of_law >= 55
+ORDER BY q.rule_of_law DESC, t.cit_pct ASC
+LIMIT 20;`,
+      `SELECT f.relation_type AS tur, f.source_iso3 AS kaynak, c1.name_tr AS kaynak_ulke,
+       f.target_iso3 AS hedef, c2.name_tr AS hedef_ulke,
+       f.annual_volume_usd_bn AS ticaret_mr_usd, f.migrant_stock_k AS goc_bin_kisi,
+       f.primary_sector AS sektor_notu
+FROM bilateral_flows f
+LEFT JOIN countries c1 ON c1.iso3 = f.source_iso3
+LEFT JOIN countries c2 ON c2.iso3 = f.target_iso3
+ORDER BY COALESCE(f.annual_volume_usd_bn, 0) DESC, COALESCE(f.migrant_stock_k, 0) DESC
+LIMIT 25;`
     ];
 
     function showToast(msg) {
@@ -1099,6 +1136,20 @@ LIMIT 20;`
       if (n >= 1000) return `$${(n / 1000).toFixed(2)} Tn`;
       if (n >= 1) return `$${Math.round(n).toLocaleString('tr-TR')} Mr`;
       return `$${n.toFixed(1)} Mr`;
+    }
+    function cryptoStatusMeta(st) {
+      return ({
+        legal_tax_free: { label: 'Yasal · Vergisiz', short: 'Vergisiz', cls: 'qual-free', score: 3 },
+        legal_regulated: { label: 'Yasal · Düzenli', short: 'Yasal', cls: 'qual-reg', score: 2 },
+        restricted: { label: 'Kısıtlı', short: 'Kısıtlı', cls: 'qual-rest', score: 1 },
+        banned: { label: 'Yasak', short: 'Yasak', cls: 'qual-ban', score: 0 }
+      })[st] || { label: '—', short: '—', cls: 'qual-reg', score: -1 };
+    }
+    function taxCompTr(tc) {
+      return ({ high: 'Yüksek Rekabetçilik', moderate: 'Orta', complex: 'Karmaşık Sistem' })[tc] || tc || '—';
+    }
+    function incomeGroupTr(ig) {
+      return ({ high_income: 'Yüksek Gelir', upper_middle: 'Üst-Orta Gelir', lower_middle: 'Alt-Orta Gelir', low_income: 'Düşük Gelir' })[ig] || ig || '—';
     }
     function eventCatTr(cat) {
       return ({
@@ -1293,13 +1344,45 @@ LIMIT 20;`
         await duckDb.registerFileText('countries.json', JSON.stringify(countriesFlat));
         await duckDb.registerFileText('taxes.json', JSON.stringify(taxesFlat));
         await duckDb.registerFileText('treaties.json', JSON.stringify(treatiesFlat));
+        const qualFlat = Object.values(cache.qualitative || {}).map(q => ({
+          iso3: q.country_iso3,
+          rule_of_law: Number(q.rule_of_law_score),
+          corruption_cpi: Number(q.corruption_perception_cpi),
+          tax_competitiveness: q.tax_competitiveness,
+          crypto_status: q.crypto_legal_status,
+          income_group: q.income_group,
+          digital_nomad_visa: Boolean(q.digital_nomad_visa),
+          summary_tr: q.summary_tr
+        }));
+        const flowsFlat = (cache.bilateral_flows || []).map(f => ({
+          source_iso3: f.source_iso3,
+          target_iso3: f.target_iso3,
+          relation_type: f.relation_type,
+          year: Number(f.year),
+          annual_volume_usd_bn: f.annual_volume_usd_bn !== null && f.annual_volume_usd_bn !== undefined ? Number(f.annual_volume_usd_bn) : null,
+          migrant_stock_k: f.migrant_stock_k !== null && f.migrant_stock_k !== undefined ? Number(f.migrant_stock_k) : null,
+          primary_sector: f.primary_sector
+        }));
+
         await duckDb.registerFileText('policy_events.json', JSON.stringify(eventsFlat));
         await duckDb.registerFileText('fx_rates.json', JSON.stringify(fxFlat));
+        await duckDb.registerFileText('qualitative.json', JSON.stringify(qualFlat));
+        await duckDb.registerFileText('bilateral_flows.json', JSON.stringify(flowsFlat));
         await duckConn.query(`CREATE TABLE countries AS SELECT * FROM read_json_auto('countries.json');`);
         await duckConn.query(`CREATE TABLE taxes AS SELECT * FROM read_json_auto('taxes.json');`);
         await duckConn.query(`CREATE TABLE treaties AS SELECT * FROM read_json_auto('treaties.json');`);
         await duckConn.query(`CREATE TABLE policy_events AS SELECT * FROM read_json_auto('policy_events.json');`);
         await duckConn.query(`CREATE TABLE fx_rates AS SELECT * FROM read_json_auto('fx_rates.json');`);
+        if (qualFlat.length) {
+          await duckConn.query(`CREATE TABLE qualitative AS SELECT * FROM read_json_auto('qualitative.json');`);
+        } else {
+          await duckConn.query(`CREATE TABLE qualitative (iso3 VARCHAR, rule_of_law DOUBLE, corruption_cpi INTEGER, tax_competitiveness VARCHAR, crypto_status VARCHAR, income_group VARCHAR, digital_nomad_visa BOOLEAN, summary_tr VARCHAR);`);
+        }
+        if (flowsFlat.length) {
+          await duckConn.query(`CREATE TABLE bilateral_flows AS SELECT * FROM read_json_auto('bilateral_flows.json');`);
+        } else {
+          await duckConn.query(`CREATE TABLE bilateral_flows (source_iso3 VARCHAR, target_iso3 VARCHAR, relation_type VARCHAR, year INTEGER, annual_volume_usd_bn DOUBLE, migrant_stock_k DOUBLE, primary_sector VARCHAR);`);
+        }
 
         let macroFormat = 'Yok';
         let parquetBuf = null;
@@ -1335,7 +1418,7 @@ LIMIT 20;`
 
         duckReady = true;
         dotEl.classList.add('live');
-        statusEl.textContent = `DuckDB-Wasm: Canlı · 6 Tablo · ${macroFormat}`;
+        statusEl.textContent = `DuckDB-Wasm: Canlı · 8 Tablo · ${macroFormat}`;
         runSqlQuery();
       } catch (err) {
         statusEl.textContent = 'DuckDB-Wasm çevrimdışı — Hazır Önizleme Modu';
@@ -1877,6 +1960,7 @@ LIMIT 20;`
         if (activeFilter === 'LOWCIT' && Number(p.corporate_standard_pct) >= 20) return false;
         if (activeFilter === 'EUROPE' && !c.region.includes('Europe')) return false;
         if (activeFilter === 'MENA' && !c.region.includes('MENA')) return false;
+        if (activeFilter === 'NOMAD' && !cache.qualitative?.[c.iso3]?.digital_nomad_visa) return false;
         return !q || c.name_tr.toLowerCase().includes(q) || c.name.toLowerCase().includes(q) || c.iso3.toLowerCase().includes(q) || c.reference_city.toLowerCase().includes(q) || c.region.toLowerCase().includes(q);
       });
 
@@ -1908,6 +1992,10 @@ LIMIT 20;`
         if (sortKey === 'growth') return (ma.growth_pct[7] - mb.growth_pct[7]) * dirMult;
         if (sortKey === 'wage') return (a.min_wage_usd_monthly - b.min_wage_usd_monthly) * dirMult;
         if (sortKey === 'rent') return (a.avg_rent_usd_monthly - b.avg_rent_usd_monthly) * dirMult;
+        const qa = cache.qualitative?.[a.iso3], qb = cache.qualitative?.[b.iso3];
+        if (sortKey === 'rol') return ((qa?.rule_of_law_score ?? -1) - (qb?.rule_of_law_score ?? -1)) * dirMult;
+        if (sortKey === 'cpi_gov') return ((qa?.corruption_perception_cpi ?? -1) - (qb?.corruption_perception_cpi ?? -1)) * dirMult;
+        if (sortKey === 'crypto_stat') return (cryptoStatusMeta(qa?.crypto_legal_status).score - cryptoStatusMeta(qb?.crypto_legal_status).score) * dirMult;
         return (a.rank - b.rank) * dirMult;
       });
 
@@ -2008,6 +2096,10 @@ LIMIT 20;`
           if (col.key === 'growth') return `<td class="mono" style="color:${m.growth_pct[7]>=0?'var(--accent-sage)':'var(--accent-terracotta)'}">${m.growth_pct[7]>=0?'+':''}%${m.growth_pct[7].toFixed(1)}</td>`;
           if (col.key === 'wage') return `<td class="mono">$${c.min_wage_usd_monthly.toLocaleString('tr-TR')}</td>`;
           if (col.key === 'rent') return `<td class="mono">$${c.avg_rent_usd_monthly.toLocaleString('tr-TR')}</td>`;
+          const qObj = cache.qualitative?.[c.iso3];
+          if (col.key === 'rol') { const v = qObj?.rule_of_law_score; return `<td class="mono" style="color:${v>=75?'var(--accent-sage)':(v<40?'var(--accent-terracotta)':'inherit')}">${v !== undefined ? v.toFixed(0) : '—'}</td>`; }
+          if (col.key === 'cpi_gov') { const v = qObj?.corruption_perception_cpi; return `<td class="mono" style="color:${v>=65?'var(--accent-sage)':(v<35?'var(--accent-terracotta)':'inherit')}">${v !== undefined ? v : '—'}</td>`; }
+          if (col.key === 'crypto_stat') { const cm = cryptoStatusMeta(qObj?.crypto_legal_status); return `<td><span class="qual-badge ${cm.cls}">${cm.short}</span></td>`; }
           if (col.key === 'spark') return `<td>${makeMiniSpark(m.cpi_pct, m.cpi_pct[7]>10?'#A85545':'#9A7B56', 54, 18)}</td>`;
           return '<td>—</td>';
         }).join('');
@@ -2412,6 +2504,45 @@ LIMIT 20;`
         <div class="result-box"><span>Ortalama Şehir Kirası (Aylık)</span><b class="mono">$${c.avg_rent_usd_monthly.toLocaleString('tr-TR')}</b></div>
         <div style="margin:14px 0"><div style="font-size:12px;font-weight:700;margin-bottom:6px">Kazanç Arttıkça Değişen Gelir Vergisi Dilimleri (${p.currency})</div>${p.income_brackets.map(b => `<span class="bracket-chip mono">${b.up_to_local ? '≤ ' + Number(b.up_to_local).toLocaleString('tr-TR') : 'Üst Dilim'}: <b>%${Number(b.rate_pct)}</b></span>`).join('')}</div>
         ${events.length ? `<div style="margin:14px 0"><div style="font-size:12px;font-weight:700;margin-bottom:6px">Politika &amp; Mevzuat Olayları</div>${events.map(ev => `<div class="event-item"><div style="flex:1"><div class="mono" style="font-size:10.5px;color:var(--ink-tertiary)">${ev.effective_date} · ${eventCatTr(ev.category)}</div><div style="font-weight:600">${ev.title}</div><div style="color:var(--ink-secondary)">${ev.delta_summary}</div></div></div>`).join('')}</div>` : ''}
+        ${(() => {
+          const q = cache.qualitative?.[iso];
+          if (!q) return '';
+          const cm = cryptoStatusMeta(q.crypto_legal_status);
+          return `<div style="margin:14px 0;padding-top:12px;border-top:1px solid var(--border-hairline)">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px;flex-wrap:wrap">
+              <span style="font-size:12px;font-weight:700">Yönetişim, Hukuk &amp; Kripto Statüsü</span>
+              <span class="qual-badge ${cm.cls}">${cm.label}</span>
+            </div>
+            <div class="qual-bar-row"><span style="color:var(--ink-secondary)">Hukukun Üstünlüğü</span><div class="cofog-track"><div class="cofog-fill" style="width:${Math.min(100, q.rule_of_law_score)}%;background:${q.rule_of_law_score>=70?'#4E6E58':(q.rule_of_law_score>=45?'#9A7B56':'#A85545')}"></div></div><span class="mono" style="text-align:right;font-weight:600">${Number(q.rule_of_law_score).toFixed(0)}/100</span></div>
+            <div class="qual-bar-row"><span style="color:var(--ink-secondary)">Yolsuzluk Algısı (CPI)</span><div class="cofog-track"><div class="cofog-fill" style="width:${Math.min(100, q.corruption_perception_cpi)}%;background:${q.corruption_perception_cpi>=65?'#4E6E58':(q.corruption_perception_cpi>=40?'#9A7B56':'#A85545')}"></div></div><span class="mono" style="text-align:right;font-weight:600">${q.corruption_perception_cpi}/100</span></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">
+              <span class="badge">${incomeGroupTr(q.income_group)}</span>
+              <span class="badge">${taxCompTr(q.tax_competitiveness)}</span>
+              ${q.digital_nomad_visa ? '<span class="badge badge-sage">Dijital Göçebe Vizesi Var</span>' : ''}
+            </div>
+            <div style="font-size:11.5px;color:var(--ink-secondary);line-height:1.45">${q.summary_tr}</div>
+          </div>`;
+        })()}
+        ${(() => {
+          const relFlows = (cache.bilateral_flows || []).filter(f => f.source_iso3 === iso || f.target_iso3 === iso);
+          const tradeFlows = relFlows.filter(f => f.relation_type === 'bilateral_trade').sort((a, b) => (b.annual_volume_usd_bn || 0) - (a.annual_volume_usd_bn || 0));
+          const migFlows = relFlows.filter(f => f.relation_type === 'migration_corridor').sort((a, b) => (b.migrant_stock_k || 0) - (a.migrant_stock_k || 0));
+          if (!tradeFlows.length && !migFlows.length) return '';
+          const partnerBtn = pIso => {
+            const pc = cache.countries.find(x => x.iso3 === pIso);
+            return `<button class="btn-subtle" style="padding:2px 7px;font-size:11px" onclick="selectCountry('${pIso}');openDrawer('${pIso}')">${pc ? pc.name_tr : pIso} (${pIso})</button>`;
+          };
+          const tradeHtml = tradeFlows.length ? `<div style="margin-bottom:10px"><div style="font-size:11.5px;font-weight:700;color:var(--ink-secondary);margin-bottom:5px">Başlıca İkili Dış Ticaret Ortakları (2025)</div>${tradeFlows.slice(0, 6).map(f => {
+            const other = f.source_iso3 === iso ? f.target_iso3 : f.source_iso3;
+            return `<div class="flow-item"><div>${partnerBtn(other)}<div style="font-size:11px;color:var(--ink-tertiary);margin-top:3px">${f.primary_sector}</div></div><b class="mono" style="white-space:nowrap;color:var(--accent-bronze-dark)">$${Number(f.annual_volume_usd_bn).toFixed(1)} Mr</b></div>`;
+          }).join('')}</div>` : '';
+          const migHtml = migFlows.length ? `<div><div style="font-size:11.5px;font-weight:700;color:var(--ink-secondary);margin-bottom:5px">Öne Çıkan Göç &amp; Yetenek Koridorları</div>${migFlows.slice(0, 6).map(f => {
+            const other = f.source_iso3 === iso ? f.target_iso3 : f.source_iso3;
+            const arrow = f.source_iso3 === iso ? '→' : '←';
+            return `<div class="flow-item"><div><span class="mono" style="margin-right:4px;color:var(--accent-sage)">${arrow}</span>${partnerBtn(other)}<div style="font-size:11px;color:var(--ink-tertiary);margin-top:3px">${f.primary_sector}</div></div><b class="mono" style="white-space:nowrap;color:var(--accent-sage)">${Math.round(Number(f.migrant_stock_k)).toLocaleString('tr-TR')} bin</b></div>`;
+          }).join('')}</div>` : '';
+          return `<div style="margin:14px 0;padding-top:12px;border-top:1px solid var(--border-hairline)"><div style="font-size:12px;font-weight:700;margin-bottom:8px">İkili Dış Ticaret &amp; Göç Ağları</div>${tradeHtml}${migHtml}</div>`;
+        })()}
         ${treaties.length ? `<div style="margin:14px 0"><div style="font-size:12px;font-weight:700;margin-bottom:4px">Çifte Vergiyi Önleme Anlaşmaları</div>${treaties.map(t=>`<div style="font-size:12px;color:var(--ink-secondary)">• ${t.source_iso3} ↔ ${t.target_iso3} (${t.effective_year}) · Temettü tavanı %${t.dividend_withholding_cap_pct}</div>`).join('')}</div>` : ''}
         <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border-hairline);font-size:12px;color:var(--ink-secondary)">Resmi Devlet Kaynağı: <a href="${p.source_url}" target="_blank" rel="noopener" style="color:var(--accent-bronze-dark);word-break:break-all">${p.source_url}</a></div>`;
       document.getElementById('drawerBackdrop').classList.add('open'); document.getElementById('countryDrawer').classList.add('open');
@@ -2521,6 +2652,9 @@ LIMIT 20;`
         ppp:      { title: 'Kişi Başı SAGP GSYİH (PPP $)', ramp: RAMPS.coolProsperity, log: false, capMax: 110000, fmt: v => `$${Math.round(v).toLocaleString('tr-TR')}`, get: iso => latestOpt(cache.macro_series[iso]?.gdp_per_capita_ppp)?.val ?? null },
         debt:     { title: 'Kamu Borcu (% GSYİH)', ramp: RAMPS.warmRisk, log: false, capMax: 160, fmt: v => `%${v.toFixed(1)}`, get: iso => latestOpt(cache.macro_series[iso]?.gov_debt_gdp)?.val ?? null },
         reserves: { title: 'Döviz & Altın Rezervleri ($ Mr · Log Ölçek)', ramp: RAMPS.bronzeDepth, log: true, capMax: null, fmt: v => formatGdpCompact(v), get: iso => latestOpt(cache.macro_series[iso]?.fx_reserves_bn)?.val ?? null },
+        rol:      { title: 'Hukukun Üstünlüğü Skoru (WGI · 0–100)', ramp: RAMPS.coolProsperity, log: false, capMax: 100, fmt: v => `${v.toFixed(1)} / 100`, get: iso => cache.qualitative?.[iso]?.rule_of_law_score ?? null },
+        cpi_gov:  { title: 'Yolsuzluk Algısı Endeksi (CPI · 0–100)', ramp: RAMPS.coolProsperity, log: false, capMax: 100, fmt: v => `${Math.round(v)} / 100`, get: iso => cache.qualitative?.[iso]?.corruption_perception_cpi ?? null },
+        crypto_stat: { title: 'Kripto Yasal Statüsü (0: Yasak · 3: Vergisiz)', ramp: ['#964234', '#C59A6B', '#84967E', '#2F4D3A'], log: false, capMax: 3, fmt: v => ['Yasak', 'Kısıtlı', 'Yasal · Düzenli', 'Yasal · Vergisiz'][Math.round(v)] || '—', get: iso => { const st = cache.qualitative?.[iso]?.crypto_legal_status; return st ? cryptoStatusMeta(st).score : null; } },
       };
       return configs[mapMetric] || configs.cpi;
     }
@@ -2722,7 +2856,15 @@ LIMIT 20;`
         <div class="map-kpi-cell"><span>Enflasyon / Büyüme</span><b class="mono">%${sm?.cpi_pct?.[7]?.toFixed(1) ?? '—'} · ${sm?.growth_pct?.[7] >= 0 ? '+' : ''}%${sm?.growth_pct?.[7]?.toFixed(1) ?? '—'}</b></div>
         <div class="map-kpi-cell"><span>Şirket V. / KDV / Kripto</span><b class="mono">%${Number(sp.corporate_standard_pct)} / %${Number(sp.vat_standard_pct)} / %${Number(sp.crypto_tax_pct)}</b></div>
         <div class="map-kpi-cell"><span>Kişi Başı SAGP / Rezerv</span><b class="mono">${pppL ? '$' + Math.round(pppL.val).toLocaleString('tr-TR') : '—'} · ${resL ? formatGdpCompact(resL.val) : '—'}</b></div>
-        <div class="map-kpi-cell"><span>Kamu Borcu / Taban Ücret</span><b class="mono">${debtL ? '%' + debtL.val.toFixed(1) : '—'} · $${sc.min_wage_usd_monthly.toLocaleString('tr-TR')}</b></div>`;
+        <div class="map-kpi-cell"><span>Kamu Borcu / Taban Ücret</span><b class="mono">${debtL ? '%' + debtL.val.toFixed(1) : '—'} · $${sc.min_wage_usd_monthly.toLocaleString('tr-TR')}</b></div>
+        ${(() => {
+          const sq = cache.qualitative?.[sc.iso3];
+          const trCnt = (cache.bilateral_flows || []).filter(f => f.source_iso3 === sc.iso3 || f.target_iso3 === sc.iso3).length;
+          if (!sq) return '';
+          const cm = cryptoStatusMeta(sq.crypto_legal_status);
+          return `<div class="map-kpi-cell"><span>Hukuk (WGI) / Yolsuzluk CPI</span><b class="mono">${Number(sq.rule_of_law_score).toFixed(0)} / ${sq.corruption_perception_cpi}</b></div>
+          <div class="map-kpi-cell"><span>Kripto Statüsü · Koridorlar</span><b><span class="qual-badge ${cm.cls}">${cm.short}</span> <span class="mono" style="font-size:11px;color:var(--ink-secondary)">· ${trCnt} bağ${sq.digital_nomad_visa ? ' · Göçebe' : ''}</span></b></div>`;
+        })()}`;
 
       // Leaderboard Top 5 / Bottom 5
       document.getElementById('mapRankTitle').textContent = `${cfg.title} — Uç Değerler`;

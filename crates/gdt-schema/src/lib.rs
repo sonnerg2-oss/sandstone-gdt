@@ -331,6 +331,76 @@ pub struct CountryMacroSeries {
     pub current_account_gdp: Vec<Option<f64>>,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "snake_case")]
+pub enum TaxCompetitiveness {
+    High,
+    Moderate,
+    Complex,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "snake_case")]
+pub enum CryptoLegalStatus {
+    LegalTaxFree,
+    LegalRegulated,
+    Restricted,
+    Banned,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "snake_case")]
+pub enum IncomeGroup {
+    HighIncome,
+    UpperMiddle,
+    LowerMiddle,
+    LowIncome,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+pub struct QualitativeProfile {
+    pub country_iso3: Iso3Code,
+    pub rule_of_law_score: f64,
+    pub corruption_perception_cpi: u8,
+    pub tax_competitiveness: TaxCompetitiveness,
+    pub crypto_legal_status: CryptoLegalStatus,
+    pub income_group: IncomeGroup,
+    pub digital_nomad_visa: bool,
+    pub summary_tr: String,
+    pub source_url: HttpsUrl,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct QualitativeDataset {
+    pub schema_version: String,
+    pub as_of_year: u16,
+    pub methodology: String,
+    pub profiles: Vec<QualitativeProfile>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+pub struct BilateralFlowEntry {
+    pub source_iso3: Iso3Code,
+    pub target_iso3: Iso3Code,
+    pub relation_type: RelationType,
+    pub year: u16,
+    pub annual_volume_usd_bn: Option<f64>,
+    pub migrant_stock_k: Option<f64>,
+    pub primary_sector: String,
+    pub source_url: HttpsUrl,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct BilateralFlowsFile {
+    pub description: String,
+    pub flows: Vec<BilateralFlowEntry>,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TerminalCache {
     pub schema_version: String,
@@ -345,4 +415,8 @@ pub struct TerminalCache {
     pub macro_series: BTreeMap<String, CountryMacroSeries>,
     pub policy_events: Vec<PolicyEvent>,
     pub treaties: Vec<BilateralRelation>,
+    #[serde(default)]
+    pub qualitative: BTreeMap<String, QualitativeProfile>,
+    #[serde(default)]
+    pub bilateral_flows: Vec<BilateralFlowEntry>,
 }

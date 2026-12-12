@@ -1,0 +1,655 @@
+{
+  "description": "Major global bilateral trade volumes (UN Comtrade / WTO 2025) and skilled/diaspora migration corridors (UN DESA / OECD 2025).",
+  "flows": [
+    {
+      "source_iso3": "USA",
+      "target_iso3": "MEX",
+      "relation_type": "bilateral_trade",
+      "year": 2025,
+      "annual_volume_usd_bn": 840.0,
+      "migrant_stock_k": null,
+      "primary_sector": "Otomotiv, elektronik ve makine tedarik zinciri (USMCA)",
+      "source_url": "https://comtradeplus.un.org/"
+    },
+    {
+      "source_iso3": "USA",
+      "target_iso3": "CAN",
+      "relation_type": "bilateral_trade",
+      "year": 2025,
+      "annual_volume_usd_bn": 765.0,
+      "migrant_stock_k": null,
+      "primary_sector": "Enerji, otomotiv ve entegre sanayi ticareti",
+      "source_url": "https://comtradeplus.un.org/"
+    },
+    {
+      "source_iso3": "USA",
+      "target_iso3": "CHN",
+      "relation_type": "bilateral_trade",
+      "year": 2025,
+      "annual_volume_usd_bn": 582.0,
+      "migrant_stock_k": null,
+      "primary_sector": "Elektronik, tüketim malları ve tarım ürünleri",
+      "source_url": "https://comtradeplus.un.org/"
+    },
+    {
+      "source_iso3": "DEU",
+      "target_iso3": "USA",
+      "relation_type": "bilateral_trade",
+      "year": 2025,
+      "annual_volume_usd_bn": 254.0,
+      "migrant_stock_k": null,
+      "primary_sector": "Makine, otomotiv ve ilaç ihracatı",
+      "source_url": "https://comtradeplus.un.org/"
+    },
+    {
+      "source_iso3": "DEU",
+      "target_iso3": "CHN",
+      "relation_type": "bilateral_trade",
+      "year": 2025,
+      "annual_volume_usd_bn": 248.0,
+      "migrant_stock_k": null,
+      "primary_sector": "Sanayi ekipmanı, elektrikli araç ve kimyasallar",
+      "source_url": "https://comtradeplus.un.org/"
+    },
+    {
+      "source_iso3": "DEU",
+      "target_iso3": "NLD",
+      "relation_type": "bilateral_trade",
+      "year": 2025,
+      "annual_volume_usd_bn": 212.0,
+      "migrant_stock_k": null,
+      "primary_sector": "Rotterdam lojistik kapısı, enerji ve kimya",
+      "source_url": "https://comtradeplus.un.org/"
+    },
+    {
+      "source_iso3": "DEU",
+      "target_iso3": "FRA",
+      "relation_type": "bilateral_trade",
+      "year": 2025,
+      "annual_volume_usd_bn": 188.0,
+      "migrant_stock_k": null,
+      "primary_sector": "Havacılık, otomotiv ve AB iç pazar ticareti",
+      "source_url": "https://comtradeplus.un.org/"
+    },
+    {
+      "source_iso3": "CHN",
+      "target_iso3": "JPN",
+      "relation_type": "bilateral_trade",
+      "year": 2025,
+      "annual_volume_usd_bn": 315.0,
+      "migrant_stock_k": null,
+      "primary_sector": "Yarı iletken ekipmanı, elektronik ve makine",
+      "source_url": "https://comtradeplus.un.org/"
+    },
+    {
+      "source_iso3": "CHN",
+      "target_iso3": "KOR",
+      "relation_type": "bilateral_trade",
+      "year": 2025,
+      "annual_volume_usd_bn": 310.0,
+      "migrant_stock_k": null,
+      "primary_sector": "Bellek çipleri, batarya ve ara malı tedariki",
+      "source_url": "https://comtradeplus.un.org/"
+    },
+    {
+      "source_iso3": "CHN",
+      "target_iso3": "VNM",
+      "relation_type": "bilateral_trade",
+      "year": 2025,
+      "annual_volume_usd_bn": 205.0,
+      "migrant_stock_k": null,
+      "primary_sector": "Elektronik montaj ve tekstil ara malları",
+      "source_url": "https://comtradeplus.un.org/"
+    },
+    {
+      "source_iso3": "CHN",
+      "target_iso3": "AUS",
+      "relation_type": "bilateral_trade",
+      "year": 2025,
+      "annual_volume_usd_bn": 218.0,
+      "migrant_stock_k": null,
+      "primary_sector": "Demir cevheri, LNG ve kritik mineraller",
+      "source_url": "https://comtradeplus.un.org/"
+    },
+    {
+      "source_iso3": "CHN",
+      "target_iso3": "BRA",
+      "relation_type": "bilateral_trade",
+      "year": 2025,
+      "annual_volume_usd_bn": 162.0,
+      "migrant_stock_k": null,
+      "primary_sector": "Soya, demir cevheri, petrol ve sanayi ürünleri",
+      "source_url": "https://comtradeplus.un.org/"
+    },
+    {
+      "source_iso3": "CHN",
+      "target_iso3": "RUS",
+      "relation_type": "bilateral_trade",
+      "year": 2025,
+      "annual_volume_usd_bn": 240.0,
+      "migrant_stock_k": null,
+      "primary_sector": "Ham petrol, doğal gaz, otomotiv ve makine",
+      "source_url": "https://comtradeplus.un.org/"
+    },
+    {
+      "source_iso3": "IND",
+      "target_iso3": "USA",
+      "relation_type": "bilateral_trade",
+      "year": 2025,
+      "annual_volume_usd_bn": 128.0,
+      "migrant_stock_k": null,
+      "primary_sector": "BT hizmetleri, ilaç, mücevher ve savunma",
+      "source_url": "https://comtradeplus.un.org/"
+    },
+    {
+      "source_iso3": "IND",
+      "target_iso3": "ARE",
+      "relation_type": "bilateral_trade",
+      "year": 2025,
+      "annual_volume_usd_bn": 86.0,
+      "migrant_stock_k": null,
+      "primary_sector": "Enerji, altın, gıda ve CEPA ticaret anlaşması",
+      "source_url": "https://comtradeplus.un.org/"
+    },
+    {
+      "source_iso3": "GBR",
+      "target_iso3": "USA",
+      "relation_type": "bilateral_trade",
+      "year": 2025,
+      "annual_volume_usd_bn": 152.0,
+      "migrant_stock_k": null,
+      "primary_sector": "Finansal hizmetler, ilaç ve havacılık",
+      "source_url": "https://comtradeplus.un.org/"
+    },
+    {
+      "source_iso3": "GBR",
+      "target_iso3": "DEU",
+      "relation_type": "bilateral_trade",
+      "year": 2025,
+      "annual_volume_usd_bn": 146.0,
+      "migrant_stock_k": null,
+      "primary_sector": "Otomotiv, enerji ve ileri imalat",
+      "source_url": "https://comtradeplus.un.org/"
+    },
+    {
+      "source_iso3": "SGP",
+      "target_iso3": "MYS",
+      "relation_type": "bilateral_trade",
+      "year": 2025,
+      "annual_volume_usd_bn": 118.0,
+      "migrant_stock_k": null,
+      "primary_sector": "Yarı iletken, rafineri ve Johor-Singapur koridoru",
+      "source_url": "https://comtradeplus.un.org/"
+    },
+    {
+      "source_iso3": "SGP",
+      "target_iso3": "IDN",
+      "relation_type": "bilateral_trade",
+      "year": 2025,
+      "annual_volume_usd_bn": 68.0,
+      "migrant_stock_k": null,
+      "primary_sector": "Enerji, denizcilik ve bölgesel finans",
+      "source_url": "https://comtradeplus.un.org/"
+    },
+    {
+      "source_iso3": "JPN",
+      "target_iso3": "USA",
+      "relation_type": "bilateral_trade",
+      "year": 2025,
+      "annual_volume_usd_bn": 224.0,
+      "migrant_stock_k": null,
+      "primary_sector": "Otomotiv, hassas makine ve LNG",
+      "source_url": "https://comtradeplus.un.org/"
+    },
+    {
+      "source_iso3": "TUR",
+      "target_iso3": "DEU",
+      "relation_type": "bilateral_trade",
+      "year": 2025,
+      "annual_volume_usd_bn": 48.5,
+      "migrant_stock_k": null,
+      "primary_sector": "Otomotiv yan sanayi, makine ve tekstil (AB Gümrük Birliği)",
+      "source_url": "https://comtradeplus.un.org/"
+    },
+    {
+      "source_iso3": "TUR",
+      "target_iso3": "USA",
+      "relation_type": "bilateral_trade",
+      "year": 2025,
+      "annual_volume_usd_bn": 34.2,
+      "migrant_stock_k": null,
+      "primary_sector": "Havacılık, savunma, kimya, tekstil ve çelik",
+      "source_url": "https://comtradeplus.un.org/"
+    },
+    {
+      "source_iso3": "TUR",
+      "target_iso3": "ITA",
+      "relation_type": "bilateral_trade",
+      "year": 2025,
+      "annual_volume_usd_bn": 31.8,
+      "migrant_stock_k": null,
+      "primary_sector": "Otomotiv, beyaz eşya ve makine ticareti",
+      "source_url": "https://comtradeplus.un.org/"
+    },
+    {
+      "source_iso3": "TUR",
+      "target_iso3": "GBR",
+      "relation_type": "bilateral_trade",
+      "year": 2025,
+      "annual_volume_usd_bn": 22.4,
+      "migrant_stock_k": null,
+      "primary_sector": "Serbest ticaret anlaşması; otomotiv, TV ve finans",
+      "source_url": "https://comtradeplus.un.org/"
+    },
+    {
+      "source_iso3": "TUR",
+      "target_iso3": "CHN",
+      "relation_type": "bilateral_trade",
+      "year": 2025,
+      "annual_volume_usd_bn": 47.6,
+      "migrant_stock_k": null,
+      "primary_sector": "Elektronik, güneş paneli, elektrikli araç ve maden",
+      "source_url": "https://comtradeplus.un.org/"
+    },
+    {
+      "source_iso3": "TUR",
+      "target_iso3": "RUS",
+      "relation_type": "bilateral_trade",
+      "year": 2025,
+      "annual_volume_usd_bn": 53.0,
+      "migrant_stock_k": null,
+      "primary_sector": "Doğal gaz, enerji, tarım ve turizm gelirleri",
+      "source_url": "https://comtradeplus.un.org/"
+    },
+    {
+      "source_iso3": "TUR",
+      "target_iso3": "ARE",
+      "relation_type": "bilateral_trade",
+      "year": 2025,
+      "annual_volume_usd_bn": 20.6,
+      "migrant_stock_k": null,
+      "primary_sector": "CEPA anlaşması; altın, lojistik, savunma ve enerji",
+      "source_url": "https://comtradeplus.un.org/"
+    },
+    {
+      "source_iso3": "TUR",
+      "target_iso3": "FRA",
+      "relation_type": "bilateral_trade",
+      "year": 2025,
+      "annual_volume_usd_bn": 22.9,
+      "migrant_stock_k": null,
+      "primary_sector": "Otomotiv, havacılık ve kimya sanayi",
+      "source_url": "https://comtradeplus.un.org/"
+    },
+    {
+      "source_iso3": "TUR",
+      "target_iso3": "ESP",
+      "relation_type": "bilateral_trade",
+      "year": 2025,
+      "annual_volume_usd_bn": 19.2,
+      "migrant_stock_k": null,
+      "primary_sector": "Otomotiv, hazır giyim ve gemi inşa",
+      "source_url": "https://comtradeplus.un.org/"
+    },
+    {
+      "source_iso3": "TUR",
+      "target_iso3": "NLD",
+      "relation_type": "bilateral_trade",
+      "year": 2025,
+      "annual_volume_usd_bn": 14.8,
+      "migrant_stock_k": null,
+      "primary_sector": "Tarım, kimya ve Avrupa lojistik dağıtımı",
+      "source_url": "https://comtradeplus.un.org/"
+    },
+    {
+      "source_iso3": "TUR",
+      "target_iso3": "POL",
+      "relation_type": "bilateral_trade",
+      "year": 2025,
+      "annual_volume_usd_bn": 12.6,
+      "migrant_stock_k": null,
+      "primary_sector": "Ticari araçlar, beyaz eşya ve savunma",
+      "source_url": "https://comtradeplus.un.org/"
+    },
+    {
+      "source_iso3": "TUR",
+      "target_iso3": "SAU",
+      "relation_type": "bilateral_trade",
+      "year": 2025,
+      "annual_volume_usd_bn": 8.9,
+      "migrant_stock_k": null,
+      "primary_sector": "Müteahhitlik, petrokimya ve savunma iş birliği",
+      "source_url": "https://comtradeplus.un.org/"
+    },
+    {
+      "source_iso3": "SAU",
+      "target_iso3": "CHN",
+      "relation_type": "bilateral_trade",
+      "year": 2025,
+      "annual_volume_usd_bn": 108.0,
+      "migrant_stock_k": null,
+      "primary_sector": "Ham petrol, petrokimya ve altyapı yatırımları",
+      "source_url": "https://comtradeplus.un.org/"
+    },
+    {
+      "source_iso3": "CHE",
+      "target_iso3": "DEU",
+      "relation_type": "bilateral_trade",
+      "year": 2025,
+      "annual_volume_usd_bn": 126.0,
+      "migrant_stock_k": null,
+      "primary_sector": "İlaç, hassas mühendislik ve finansal hizmetler",
+      "source_url": "https://comtradeplus.un.org/"
+    },
+    {
+      "source_iso3": "IRL",
+      "target_iso3": "USA",
+      "relation_type": "bilateral_trade",
+      "year": 2025,
+      "annual_volume_usd_bn": 114.0,
+      "migrant_stock_k": null,
+      "primary_sector": "İlaç, medikal cihaz ve yazılım fikri mülkiyeti",
+      "source_url": "https://comtradeplus.un.org/"
+    },
+    {
+      "source_iso3": "POL",
+      "target_iso3": "DEU",
+      "relation_type": "bilateral_trade",
+      "year": 2025,
+      "annual_volume_usd_bn": 178.0,
+      "migrant_stock_k": null,
+      "primary_sector": "Otomotiv, makine ve Orta Avrupa tedarik üssü",
+      "source_url": "https://comtradeplus.un.org/"
+    },
+    {
+      "source_iso3": "MEX",
+      "target_iso3": "USA",
+      "relation_type": "migration_corridor",
+      "year": 2025,
+      "annual_volume_usd_bn": null,
+      "migrant_stock_k": 10800.0,
+      "primary_sector": "Dünyanın en büyük ikili işgücü ve döviz havalesi koridoru",
+      "source_url": "https://www.un.org/development/desa/pd/"
+    },
+    {
+      "source_iso3": "IND",
+      "target_iso3": "ARE",
+      "relation_type": "migration_corridor",
+      "year": 2025,
+      "annual_volume_usd_bn": null,
+      "migrant_stock_k": 3550.0,
+      "primary_sector": "Körfez inşaat, teknoloji ve finans uzmanları koridoru",
+      "source_url": "https://www.un.org/development/desa/pd/"
+    },
+    {
+      "source_iso3": "IND",
+      "target_iso3": "USA",
+      "relation_type": "migration_corridor",
+      "year": 2025,
+      "annual_volume_usd_bn": null,
+      "migrant_stock_k": 2900.0,
+      "primary_sector": "H-1B yazılım, tıp ve girişimcilik yetenek koridoru",
+      "source_url": "https://www.un.org/development/desa/pd/"
+    },
+    {
+      "source_iso3": "IND",
+      "target_iso3": "SAU",
+      "relation_type": "migration_corridor",
+      "year": 2025,
+      "annual_volume_usd_bn": null,
+      "migrant_stock_k": 2500.0,
+      "primary_sector": "Enerji, sağlık ve altyapı işgücü koridoru",
+      "source_url": "https://www.un.org/development/desa/pd/"
+    },
+    {
+      "source_iso3": "IND",
+      "target_iso3": "GBR",
+      "relation_type": "migration_corridor",
+      "year": 2025,
+      "annual_volume_usd_bn": null,
+      "migrant_stock_k": 980.0,
+      "primary_sector": "Sağlık (NHS), finans ve teknoloji uzmanları",
+      "source_url": "https://www.un.org/development/desa/pd/"
+    },
+    {
+      "source_iso3": "TUR",
+      "target_iso3": "DEU",
+      "relation_type": "migration_corridor",
+      "year": 2025,
+      "annual_volume_usd_bn": null,
+      "migrant_stock_k": 1520.0,
+      "primary_sector": "Avrupa'daki en büyük Türk diasporası ve mavi kart mühendis göçü",
+      "source_url": "https://www.un.org/development/desa/pd/"
+    },
+    {
+      "source_iso3": "TUR",
+      "target_iso3": "NLD",
+      "relation_type": "migration_corridor",
+      "year": 2025,
+      "annual_volume_usd_bn": null,
+      "migrant_stock_k": 215.0,
+      "primary_sector": "Yüksek nitelikli göçmen (HSM) yazılım ve finans koridoru",
+      "source_url": "https://www.un.org/development/desa/pd/"
+    },
+    {
+      "source_iso3": "TUR",
+      "target_iso3": "GBR",
+      "relation_type": "migration_corridor",
+      "year": 2025,
+      "annual_volume_usd_bn": null,
+      "migrant_stock_k": 145.0,
+      "primary_sector": "Londra finans, teknoloji ve girişimci topluluğu",
+      "source_url": "https://www.un.org/development/desa/pd/"
+    },
+    {
+      "source_iso3": "TUR",
+      "target_iso3": "USA",
+      "relation_type": "migration_corridor",
+      "year": 2025,
+      "annual_volume_usd_bn": null,
+      "migrant_stock_k": 165.0,
+      "primary_sector": "Akademi, teknoloji ve girişimci göç koridoru",
+      "source_url": "https://www.un.org/development/desa/pd/"
+    },
+    {
+      "source_iso3": "TUR",
+      "target_iso3": "ARE",
+      "relation_type": "migration_corridor",
+      "year": 2025,
+      "annual_volume_usd_bn": null,
+      "migrant_stock_k": 58.0,
+      "primary_sector": "Dubai/Abu Dabi vergi avantajlı teknoloji ve ticaret merkezi",
+      "source_url": "https://www.un.org/development/desa/pd/"
+    },
+    {
+      "source_iso3": "TUR",
+      "target_iso3": "FRA",
+      "relation_type": "migration_corridor",
+      "year": 2025,
+      "annual_volume_usd_bn": null,
+      "migrant_stock_k": 260.0,
+      "primary_sector": "Tarihsel sanayi, ticaret ve akademik göç koridoru",
+      "source_url": "https://www.un.org/development/desa/pd/"
+    },
+    {
+      "source_iso3": "TUR",
+      "target_iso3": "AUT",
+      "relation_type": "migration_corridor",
+      "year": 2025,
+      "annual_volume_usd_bn": null,
+      "migrant_stock_k": 125.0,
+      "primary_sector": "Viyana sanayi, sağlık ve hizmet sektörü diasporası",
+      "source_url": "https://www.un.org/development/desa/pd/"
+    },
+    {
+      "source_iso3": "TUR",
+      "target_iso3": "CHE",
+      "relation_type": "migration_corridor",
+      "year": 2025,
+      "annual_volume_usd_bn": null,
+      "migrant_stock_k": 74.0,
+      "primary_sector": "İsviçre mühendislik, ilaç ve finans uzmanları",
+      "source_url": "https://www.un.org/development/desa/pd/"
+    },
+    {
+      "source_iso3": "GBR",
+      "target_iso3": "AUS",
+      "relation_type": "migration_corridor",
+      "year": 2025,
+      "annual_volume_usd_bn": null,
+      "migrant_stock_k": 1120.0,
+      "primary_sector": "İngilizce konuşan nitelikli işgücü ve yaşam tarzı göçü",
+      "source_url": "https://www.un.org/development/desa/pd/"
+    },
+    {
+      "source_iso3": "GBR",
+      "target_iso3": "ESP",
+      "relation_type": "migration_corridor",
+      "year": 2025,
+      "annual_volume_usd_bn": null,
+      "migrant_stock_k": 310.0,
+      "primary_sector": "Uzaktan çalışanlar ve emekli yerleşimciler",
+      "source_url": "https://www.un.org/development/desa/pd/"
+    },
+    {
+      "source_iso3": "GBR",
+      "target_iso3": "ARE",
+      "relation_type": "migration_corridor",
+      "year": 2025,
+      "annual_volume_usd_bn": null,
+      "migrant_stock_k": 240.0,
+      "primary_sector": "Finans, gayrimenkul ve vergi optimizasyonu göçü",
+      "source_url": "https://www.un.org/development/desa/pd/"
+    },
+    {
+      "source_iso3": "CHN",
+      "target_iso3": "USA",
+      "relation_type": "migration_corridor",
+      "year": 2025,
+      "annual_volume_usd_bn": null,
+      "migrant_stock_k": 2450.0,
+      "primary_sector": "STEM akademi, teknoloji ve sermaye koridoru",
+      "source_url": "https://www.un.org/development/desa/pd/"
+    },
+    {
+      "source_iso3": "CHN",
+      "target_iso3": "CAN",
+      "relation_type": "migration_corridor",
+      "year": 2025,
+      "annual_volume_usd_bn": null,
+      "migrant_stock_k": 720.0,
+      "primary_sector": "Vancouver/Toronto yüksek eğitim ve yatırım göçü",
+      "source_url": "https://www.un.org/development/desa/pd/"
+    },
+    {
+      "source_iso3": "CHN",
+      "target_iso3": "AUS",
+      "relation_type": "migration_corridor",
+      "year": 2025,
+      "annual_volume_usd_bn": null,
+      "migrant_stock_k": 650.0,
+      "primary_sector": "Eğitim, finans ve gayrimenkul odaklı göç",
+      "source_url": "https://www.un.org/development/desa/pd/"
+    },
+    {
+      "source_iso3": "PHL",
+      "target_iso3": "USA",
+      "relation_type": "migration_corridor",
+      "year": 2025,
+      "annual_volume_usd_bn": null,
+      "migrant_stock_k": 2050.0,
+      "primary_sector": "Sağlık, hemşirelik ve hizmet sektörü koridoru",
+      "source_url": "https://www.un.org/development/desa/pd/"
+    },
+    {
+      "source_iso3": "MYS",
+      "target_iso3": "SGP",
+      "relation_type": "migration_corridor",
+      "year": 2025,
+      "annual_volume_usd_bn": null,
+      "migrant_stock_k": 1130.0,
+      "primary_sector": "Günlük sınır ötesi yüksek vasıflı finans/BT işgücü",
+      "source_url": "https://www.un.org/development/desa/pd/"
+    },
+    {
+      "source_iso3": "POL",
+      "target_iso3": "DEU",
+      "relation_type": "migration_corridor",
+      "year": 2025,
+      "annual_volume_usd_bn": null,
+      "migrant_stock_k": 890.0,
+      "primary_sector": "AB serbest dolaşım sanayi ve lojistik işgücü",
+      "source_url": "https://www.un.org/development/desa/pd/"
+    },
+    {
+      "source_iso3": "ROU",
+      "target_iso3": "ITA",
+      "relation_type": "migration_corridor",
+      "year": 2025,
+      "annual_volume_usd_bn": null,
+      "migrant_stock_k": 1080.0,
+      "primary_sector": "AB içi en yoğun işgücü hareketliliği koridoru",
+      "source_url": "https://www.un.org/development/desa/pd/"
+    },
+    {
+      "source_iso3": "UKR",
+      "target_iso3": "POL",
+      "relation_type": "migration_corridor",
+      "year": 2025,
+      "annual_volume_usd_bn": null,
+      "migrant_stock_k": 1550.0,
+      "primary_sector": "Orta Avrupa işgücü piyasası entegrasyonu",
+      "source_url": "https://www.un.org/development/desa/pd/"
+    },
+    {
+      "source_iso3": "UKR",
+      "target_iso3": "DEU",
+      "relation_type": "migration_corridor",
+      "year": 2025,
+      "annual_volume_usd_bn": null,
+      "migrant_stock_k": 1180.0,
+      "primary_sector": "AB geçici koruma ve işgücü katılım koridoru",
+      "source_url": "https://www.un.org/development/desa/pd/"
+    },
+    {
+      "source_iso3": "EGY",
+      "target_iso3": "SAU",
+      "relation_type": "migration_corridor",
+      "year": 2025,
+      "annual_volume_usd_bn": null,
+      "migrant_stock_k": 1450.0,
+      "primary_sector": "Körfez mühendislik, eğitim ve sağlık işgücü",
+      "source_url": "https://www.un.org/development/desa/pd/"
+    },
+    {
+      "source_iso3": "BRA",
+      "target_iso3": "PRT",
+      "relation_type": "migration_corridor",
+      "year": 2025,
+      "annual_volume_usd_bn": null,
+      "migrant_stock_k": 410.0,
+      "primary_sector": "Ortak dil (Portekizce) teknoloji ve dijital göçebe koridoru",
+      "source_url": "https://www.un.org/development/desa/pd/"
+    },
+    {
+      "source_iso3": "DEU",
+      "target_iso3": "CHE",
+      "relation_type": "migration_corridor",
+      "year": 2025,
+      "annual_volume_usd_bn": null,
+      "migrant_stock_k": 320.0,
+      "primary_sector": "Yüksek maaş ve düşük vergi odaklı sınır ötesi uzman göçü",
+      "source_url": "https://www.un.org/development/desa/pd/"
+    },
+    {
+      "source_iso3": "USA",
+      "target_iso3": "PRT",
+      "relation_type": "migration_corridor",
+      "year": 2025,
+      "annual_volume_usd_bn": null,
+      "migrant_stock_k": 42.0,
+      "primary_sector": "D7/D8 uzaktan çalışma ve yaşam maliyeti arbitrajı",
+      "source_url": "https://www.un.org/development/desa/pd/"
+    }
+  ]
+}

@@ -1,9 +1,9 @@
 use anyhow::{Context, Result};
 use gdt_schema::{
-    BilateralNetwork, CountryMacroSeries, FxRateTable, PolicyEvent, TaxProfile, TerminalCache,
-    TimeseriesObservation, Top100Manifest,
+    BilateralFlowsFile, BilateralNetwork, CountryMacroSeries, FxRateTable, PolicyEvent,
+    QualitativeDataset, TaxProfile, TerminalCache, TimeseriesObservation, Top100Manifest,
 };
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 use std::fs;
 use std::path::Path;
 
@@ -17,6 +17,11 @@ fn main() -> Result<()> {
     let network: BilateralNetwork = serde_json::from_str(
         &fs::read_to_string("data/networks/tax_treaties.json").context("Missing treaties")?,
     )?;
+    let valid_isos: HashSet<String> = manifest
+        .countries
+        .iter()
+        .map(|c| c.iso3.as_str().to_string())
+        .collect();
 
     let mut tax_profiles = BTreeMap::new();
     for entry in fs::read_dir(Path::new("data/rules/taxes"))? {
@@ -33,6 +38,33 @@ fn main() -> Result<()> {
         .filter(|l| !l.trim().is_empty())
     {
         policy_events.push(serde_json::from_str::<PolicyEvent>(line)?);
+    }
+
+    let mut qualitative = BTreeMap::new();
+    let qual_path = Path::new("data/qualitative/governance_2026.json");
+    if qual_path.exists() {
+        let raw = fs::read_to_string(qual_path)?;
+        let dataset: QualitativeDataset = serde_json::from_str(&raw)?;
+        for prof in dataset.profiles {
+            let iso = prof.country_iso3.as_str().to_string();
+            if valid_isos.contains(&iso) {
+                qualitative.insert(iso, prof);
+            }
+        }
+    }
+
+    let mut bilateral_flows = Vec::new();
+    let flows_path = Path::new("data/networks/bilateral_flows.json");
+    if flows_path.exists() {
+        let raw = fs::read_to_string(flows_path)?;
+        let flows_file: BilateralFlowsFile = serde_json::from_str(&raw)?;
+        for flow in flows_file.flows {
+            if valid_isos.contains(flow.source_iso3.as_str())
+                && valid_isos.contains(flow.target_iso3.as_str())
+            {
+                bilateral_flows.push(flow);
+            }
+        }
     }
 
     let mut by_iso_ind: BTreeMap<(String, String), BTreeMap<u16, f64>> = BTreeMap::new();
@@ -106,8 +138,10 @@ fn main() -> Result<()> {
     }
 
     let generated_at = fx_rates.as_of_date.to_string();
+    let qual_count = qualitative.len();
+    let flow_count = bilateral_flows.len();
     let cache = TerminalCache {
-        schema_version: "2.1.0".to_string(),
+        schema_version: "2.2.0".to_string(),
         generated_at,
         baseline_year: manifest.baseline_year,
         horizon: manifest.target_horizon,
@@ -119,6 +153,8 @@ fn main() -> Result<()> {
         macro_series,
         policy_events,
         treaties: network.treaties,
+        qualitative,
+        bilateral_flows,
     };
     fs::create_dir_all("data/cache")?;
     fs::write(
@@ -126,8 +162,12 @@ fn main() -> Result<()> {
         serde_json::to_string(&cache)?,
     )?;
     println!(
-        "[gdt-cache-builder] Built terminal_cache.v1.json ({} countries, {} profiles, as_of: {}).",
-        cache.total_countries, cache.tax_profiles_count, cache.generated_at
+        "[gdt-cache-builder] Built terminal_cache.v1.json ({} countries, {} profiles, {} gov, {} flows, as_of: {}).",
+        cache.total_countries,
+        cache.tax_profiles_count,
+        qual_count,
+        flow_count,
+        cache.generated_at
     );
     Ok(())
 }
