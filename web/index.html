@@ -49,7 +49,17 @@
     .badge { font-size: 10px; padding: 2px 7px; border-radius: 5px; background: var(--accent-bronze-soft); color: var(--accent-bronze-dark); font-weight: 600; white-space: nowrap; }
     .badge-sage { background: var(--accent-sage-soft); color: var(--accent-sage); }
 
-    .chart-box { width: 100%; height: 225px; position: relative; }
+    .chart-box { width: 100%; height: 232px; position: relative; user-select: none; }
+    .chart-tooltip { position: absolute; pointer-events: none; background: rgba(31, 29, 26, 0.94); color: #FCFBF8; padding: 8px 11px; border-radius: 8px; font-size: 11.5px; line-height: 1.5; box-shadow: 0 6px 18px rgba(31,29,26,0.18); opacity: 0; transition: opacity 0.12s ease; z-index: 15; min-width: 148px; }
+    .chart-tooltip.visible { opacity: 1; }
+    .chart-tooltip-yr { font-weight: 700; font-size: 11px; color: #D8C7AF; margin-bottom: 4px; border-bottom: 1px solid rgba(255,255,255,0.14); padding-bottom: 3px; }
+    .chart-tooltip-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    th.sortable { cursor: pointer; user-select: none; transition: color 0.12s; }
+    th.sortable:hover { color: var(--ink-primary); }
+    th.sortable.sorted { color: var(--accent-bronze-dark); }
+    tr.pinned-row td { background: rgba(231, 220, 203, 0.28); }
+    tr.pinned-sep td { border-bottom: 2px solid var(--border-strong); }
+    .series-tag { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
     .legend-row { display: flex; gap: 14px; flex-wrap: wrap; font-size: 11.5px; color: var(--ink-secondary); margin-bottom: 8px; }
     .legend-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 5px; }
     .cofog-row { display: grid; grid-template-columns: 110px 1fr 44px; align-items: center; gap: 10px; font-size: 12px; margin-bottom: 7px; }
@@ -220,13 +230,24 @@
               </div>
               <div class="table-wrap">
                 <table>
-                  <thead><tr><th style="width:42px">Kıyas</th><th>Ülke</th><th>Şirket V.</th><th>KDV</th><th>Kripto</th><th>Enflasyon</th><th>Gidişat</th></tr></thead>
+                  <thead><tr>
+                    <th style="width:42px">Kıyas</th>
+                    <th class="sortable" data-sort="name_tr" onclick="setSort('name_tr')">Ülke <span class="sort-ind" id="sort_name_tr"></span></th>
+                    <th class="sortable" data-sort="cit" onclick="setSort('cit')">Şirket V. <span class="sort-ind" id="sort_cit"></span></th>
+                    <th class="sortable" data-sort="vat" onclick="setSort('vat')">KDV <span class="sort-ind" id="sort_vat"></span></th>
+                    <th class="sortable" data-sort="crypto" onclick="setSort('crypto')">Kripto <span class="sort-ind" id="sort_crypto"></span></th>
+                    <th class="sortable" data-sort="cpi" onclick="setSort('cpi')">Enflasyon <span class="sort-ind" id="sort_cpi"></span></th>
+                    <th>Gidişat</th>
+                  </tr></thead>
                   <tbody id="screenerBody"></tbody>
                 </table>
               </div>
               <div class="active-strip">
                 <span id="compareSummary">Grafik ve hesapta kıyaslananlar: Türkiye, Almanya, BAE</span>
-                <button class="btn-subtle" onclick="resetCompare()">Sıfırla</button>
+                <div style="display:flex;gap:6px;align-items:center">
+                  <button class="btn-subtle active" id="btnPinToggle" onclick="togglePinSelected()" title="Seçili ve kıyaslanan ülkeleri tablonun en üstünde tut">Üstte Sabit</button>
+                  <button class="btn-subtle" onclick="resetCompare()">Sıfırla</button>
+                </div>
               </div>
             </div>
 
@@ -347,6 +368,7 @@
     const SERIES_COLORS = ['#9A7B56', '#4E6E58', '#4A6572', '#A85545'];
     let wasmEngine = null, cache = null, selectedIso = 'TUR', comparedIsos = ['TUR', 'DEU', 'ARE'];
     let activeFilter = 'ALL', chartMode = 'cpi', periodMode = 'yearly';
+    let pinSelected = true, sortKey = 'rank', sortDir = 'asc', chartHoverIdx = -1;
     let duckDb = null, duckConn = null, duckReady = false, duckLoading = false;
     let lastSqlRows = [], lastSqlCols = [];
 
@@ -681,6 +703,7 @@ ORDER BY tr.effective_year DESC;`
       document.getElementById('railOverview').classList.toggle('active', view === 'overview');
       document.getElementById('railSql').classList.toggle('active', view === 'sql');
       if (view === 'sql' && !duckReady) initDuckDb();
+      if (view === 'overview' && cache) requestAnimationFrame(() => renderChart());
     };
 
     async function init() {
@@ -729,29 +752,131 @@ ORDER BY tr.effective_year DESC;`
       ).join('');
     }
 
+    function computeNiceAxis(rawMin, rawMax, targetSteps = 4) {
+      let lo = Math.min(0, rawMin);
+      let hi = Math.max(4, rawMax);
+      if (chartMode === 'index') lo = Math.min(100, Math.floor(rawMin / 10) * 10);
+      const span = Math.max(1, hi - lo);
+      const roughStep = span / targetSteps;
+      const mag = Math.pow(10, Math.floor(Math.log10(roughStep)));
+      const norm = roughStep / mag;
+      const niceNorm = norm <= 1 ? 1 : (norm <= 2 ? 2 : (norm <= 2.5 ? 2.5 : (norm <= 5 ? 5 : 10)));
+      const step = niceNorm * mag;
+      const minV = Math.floor(lo / step) * step;
+      const maxV = Math.ceil(hi / step) * step;
+      const ticks = [];
+      for (let v = minV; v <= maxV + step * 0.001; v += step) {
+        ticks.push(Math.round(v * 100) / 100);
+      }
+      return { minV, maxV, ticks };
+    }
+
     function renderChart() {
-      const box = document.getElementById('trajectoryChart'), W = 560, H = 220, padL = 44, padR = 18, padT = 16, padB = 28, plotW = W - padL - padR, plotH = H - padT - padB;
+      const box = document.getElementById('trajectoryChart');
+      if (!box || !cache) return;
+      const rect = box.getBoundingClientRect();
+      const W = Math.max(320, Math.round(rect.width || 560));
+      const H = Math.max(210, Math.round(rect.height || 232));
+      const padL = 48, padR = 20, padT = 18, padB = 30;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
       const years = [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026];
+
       const seriesList = comparedIsos.map((iso, idx) => {
         const c = cache.countries.find(x => x.iso3 === iso), m = cache.macro_series[iso];
-        return { iso, name: c?.name_tr || iso, vals: chartMode === 'cpi' ? m.cpi_pct : (chartMode === 'index' ? m.cpi_index_2019 : m.gov_spend_gdp), color: SERIES_COLORS[idx % SERIES_COLORS.length] };
+        return {
+          iso,
+          name: c?.name_tr || iso,
+          vals: chartMode === 'cpi' ? m.cpi_pct : (chartMode === 'index' ? m.cpi_index_2019 : m.gov_spend_gdp),
+          color: SERIES_COLORS[idx % SERIES_COLORS.length]
+        };
       });
-      document.getElementById('chartLegend').innerHTML = seriesList.map(s => `<span><i class="legend-dot" style="background:${s.color}"></i><b>${s.name}</b> (${s.vals[7].toFixed(1)}${chartMode==='index'?' endeks':'%'})</span>`).join('');
-      const allVals = seriesList.flatMap(s => s.vals), minV = Math.min(0, ...allVals), maxV = Math.max(5, ...allVals) * 1.1;
-      const xPos = i => padL + (i / (years.length - 1)) * plotW, yPos = v => padT + plotH - ((v - minV) / ((maxV - minV) || 1)) * plotH;
+
+      document.getElementById('chartLegend').innerHTML = seriesList.map(s =>
+        `<span><i class="legend-dot" style="background:${s.color}"></i><b>${s.name}</b> (${s.vals[7].toFixed(1)}${chartMode === 'index' ? ' endeks' : '%'})</span>`
+      ).join('');
+
+      const allVals = seriesList.flatMap(s => s.vals);
+      const { minV, maxV, ticks } = computeNiceAxis(Math.min(...allVals), Math.max(...allVals), 4);
+      const xPos = i => padL + (i / (years.length - 1)) * plotW;
+      const yPos = v => padT + plotH - ((v - minV) / ((maxV - minV) || 1)) * plotH;
+
       let gridSvg = '';
-      for (let g = 0; g <= 4; g++) {
-        const v = minV + (g / 4) * (maxV - minV), y = yPos(v).toFixed(1);
-        gridSvg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#E4DDD0" stroke-dasharray="3,3"/><text x="${padL - 6}" y="${Number(y) + 4}" text-anchor="end" font-size="10" fill="#8A8275" font-family="JetBrains Mono">${Math.round(v)}${chartMode==='index'?'':'%'}</text>`;
+      for (const v of ticks) {
+        const y = yPos(v).toFixed(1);
+        const isZero = v === 0 && minV < 0;
+        const label = chartMode === 'index' ? `${Math.round(v)}` : `${Number.isInteger(v) ? v : v.toFixed(1)}%`;
+        gridSvg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${isZero ? '#CFC5B4' : '#E4DDD0'}" stroke-dasharray="${isZero ? '' : '3,3'}" stroke-width="${isZero ? '1.2' : '1'}"/>` +
+          `<text x="${padL - 8}" y="${(Number(y) + 3.5).toFixed(1)}" text-anchor="end" font-size="10.5" fill="#8A8275" font-family="JetBrains Mono, monospace">${label}</text>`;
       }
-      const xLabels = years.map((yr, i) => `<text x="${xPos(i).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="10.5" fill="#8A8275" font-family="JetBrains Mono">${yr}</text>`).join('');
-      const pandBand = `<rect x="${xPos(1) - 18}" y="${padT}" width="36" height="${plotH}" fill="#9A7B56" fill-opacity="0.08"/><text x="${xPos(1)}" y="${padT + 11}" text-anchor="middle" font-size="9" fill="#755B3E">Pandemi</text>`;
-      const linesSvg = seriesList.map(s => {
+
+      const xLabels = years.map((yr, i) =>
+        `<text x="${xPos(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="10.5" fill="#8A8275" font-family="JetBrains Mono, monospace">${yr}</text>`
+      ).join('');
+
+      const bandW = Math.min(54, Math.max(32, plotW / 10));
+      const pandBand = `<rect x="${(xPos(1) - bandW / 2).toFixed(1)}" y="${padT}" width="${bandW.toFixed(1)}" height="${plotH}" rx="4" fill="#9A7B56" fill-opacity="0.08"/>` +
+        `<text x="${xPos(1).toFixed(1)}" y="${padT + 12}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#755B3E" font-family="Inter, sans-serif">Pandemi</text>`;
+
+      const linesSvg = seriesList.map((s, sIdx) => {
         const pts = s.vals.map((v, i) => `${xPos(i).toFixed(1)},${yPos(v).toFixed(1)}`).join(' ');
-        const dots = s.vals.map((v, i) => `<circle cx="${xPos(i).toFixed(1)}" cy="${yPos(v).toFixed(1)}" r="3.2" fill="${s.color}" stroke="#FCFBF8" stroke-width="1.2"/>`).join('');
+        const dots = s.vals.map((v, i) =>
+          `<circle class="chart-dot" data-s="${sIdx}" data-i="${i}" cx="${xPos(i).toFixed(1)}" cy="${yPos(v).toFixed(1)}" r="3.4" fill="${s.color}" stroke="#FCFBF8" stroke-width="1.5"/>`
+        ).join('');
         return `<polyline points="${pts}" fill="none" stroke="${s.color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>${dots}`;
       }).join('');
-      box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" preserveAspectRatio="none">${gridSvg}${pandBand}${linesSvg}${xLabels}</svg>`;
+
+      const crosshairSvg = `<line id="chartCrosshair" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="#9A7B56" stroke-width="1" stroke-dasharray="3,3" opacity="0"/>`;
+
+      box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="display:block;width:100%;height:100%;overflow:visible">${gridSvg}${pandBand}${crosshairSvg}${linesSvg}${xLabels}<rect id="chartHitArea" x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="transparent" style="cursor:crosshair"/></svg><div class="chart-tooltip mono" id="chartTooltip"></div>`;
+
+      const hit = document.getElementById('chartHitArea');
+      const tip = document.getElementById('chartTooltip');
+      const cross = document.getElementById('chartCrosshair');
+
+      function updateHover(idx) {
+        if (idx === chartHoverIdx) return;
+        chartHoverIdx = idx;
+        const cx = xPos(idx);
+        cross.setAttribute('x1', cx.toFixed(1));
+        cross.setAttribute('x2', cx.toFixed(1));
+        cross.setAttribute('opacity', '0.85');
+        box.querySelectorAll('.chart-dot').forEach(dot => {
+          dot.setAttribute('r', Number(dot.dataset.i) === idx ? '5.2' : '3.4');
+        });
+        const unit = chartMode === 'index' ? '' : '%';
+        const rowsHtml = seriesList.map(s =>
+          `<div class="chart-tooltip-row"><span><i class="legend-dot" style="background:${s.color}"></i>${s.name}</span><b>${s.vals[idx].toFixed(1)}${unit}</b></div>`
+        ).join('');
+        tip.innerHTML = `<div class="chart-tooltip-yr">${years[idx]} ${years[idx] === 2020 ? '· Pandemi' : (years[idx] >= 2025 ? '· Tahmin' : '')}</div>${rowsHtml}`;
+        tip.classList.add('visible');
+        const tipW = tip.offsetWidth || 160;
+        const left = cx + 14 + tipW > W ? Math.max(padL, cx - tipW - 14) : cx + 14;
+        tip.style.left = `${left}px`;
+        tip.style.top = `${padT + 6}px`;
+      }
+
+      hit.addEventListener('mousemove', e => {
+        const b = box.getBoundingClientRect();
+        const mx = e.clientX - b.left;
+        const rel = Math.max(0, Math.min(1, (mx - padL) / plotW));
+        const idx = Math.round(rel * (years.length - 1));
+        updateHover(idx);
+      });
+      hit.addEventListener('mouseleave', () => {
+        chartHoverIdx = -1;
+        cross.setAttribute('opacity', '0');
+        tip.classList.remove('visible');
+        box.querySelectorAll('.chart-dot').forEach(dot => dot.setAttribute('r', '3.4'));
+      });
+    }
+
+    function updateSortIndicators() {
+      document.querySelectorAll('th.sortable').forEach(th => {
+        const key = th.dataset.sort;
+        th.classList.toggle('sorted', key === sortKey);
+        const span = document.getElementById(`sort_${key}`);
+        if (span) span.textContent = key === sortKey ? (sortDir === 'asc' ? '↑' : '↓') : '';
+      });
     }
 
     function renderScreener() {
@@ -765,13 +890,46 @@ ORDER BY tr.effective_year DESC;`
         if (activeFilter === 'MENA' && !c.region.includes('MENA')) return false;
         return !q || c.name_tr.toLowerCase().includes(q) || c.name.toLowerCase().includes(q) || c.iso3.toLowerCase().includes(q) || c.reference_city.toLowerCase().includes(q) || c.region.toLowerCase().includes(q);
       });
+
+      const dirMult = sortDir === 'asc' ? 1 : -1;
+      const isPinned = iso => pinSelected && (iso === selectedIso || comparedIsos.includes(iso));
+
+      filtered.sort((a, b) => {
+        const pa = isPinned(a.iso3), pb = isPinned(b.iso3);
+        if (pa !== pb) return pa ? -1 : 1;
+        if (pa && pb) {
+          if (a.iso3 === selectedIso) return -1;
+          if (b.iso3 === selectedIso) return 1;
+          return comparedIsos.indexOf(a.iso3) - comparedIsos.indexOf(b.iso3);
+        }
+        const ta = cache.tax_profiles[a.iso3], tb = cache.tax_profiles[b.iso3];
+        const ma = cache.macro_series[a.iso3], mb = cache.macro_series[b.iso3];
+        if (sortKey === 'name_tr') return a.name_tr.localeCompare(b.name_tr, 'tr') * dirMult;
+        if (sortKey === 'cit') return (Number(ta.corporate_standard_pct) - Number(tb.corporate_standard_pct)) * dirMult;
+        if (sortKey === 'vat') return (Number(ta.vat_standard_pct) - Number(tb.vat_standard_pct)) * dirMult;
+        if (sortKey === 'crypto') return (Number(ta.crypto_tax_pct) - Number(tb.crypto_tax_pct)) * dirMult;
+        if (sortKey === 'cpi') return (ma.cpi_pct[7] - mb.cpi_pct[7]) * dirMult;
+        return (a.rank - b.rank) * dirMult;
+      });
+
+      updateSortIndicators();
       document.getElementById('shownCount').textContent = `${filtered.length} ülke`;
+      const pinnedCount = filtered.filter(c => isPinned(c.iso3)).length;
       const tbody = document.getElementById('screenerBody');
-      tbody.innerHTML = filtered.map(c => {
-        const p = cache.tax_profiles[c.iso3], m = cache.macro_series[c.iso3], isOn = comparedIsos.includes(c.iso3);
-        return `<tr class="${c.iso3 === selectedIso ? 'active-row' : ''}">
-          <td><button class="toggle-pill ${isOn ? 'on' : ''}" data-toggle="${c.iso3}"></button></td>
-          <td style="cursor:pointer" data-select="${c.iso3}"><b>${c.name_tr}</b> <span class="mono" style="font-size:10.5px;color:var(--ink-tertiary)">${c.iso3}</span><div style="font-size:10.5px;color:var(--ink-tertiary)">${c.reference_city}</div></td>
+      tbody.innerHTML = filtered.map((c, rowIdx) => {
+        const p = cache.tax_profiles[c.iso3], m = cache.macro_series[c.iso3];
+        const compIdx = comparedIsos.indexOf(c.iso3);
+        const isOn = compIdx !== -1;
+        const rowPinned = isPinned(c.iso3);
+        const isLastPinned = rowPinned && rowIdx === pinnedCount - 1 && pinnedCount < filtered.length;
+        const cls = [
+          c.iso3 === selectedIso ? 'active-row' : (rowPinned ? 'pinned-row' : ''),
+          isLastPinned ? 'pinned-sep' : ''
+        ].filter(Boolean).join(' ');
+        const colorDot = isOn ? `<span class="series-tag" style="background:${SERIES_COLORS[compIdx % SERIES_COLORS.length]}" title="Grafikte aktif"></span>` : '';
+        return `<tr class="${cls}">
+          <td><button class="toggle-pill ${isOn ? 'on' : ''}" data-toggle="${c.iso3}" aria-label="${c.name_tr} kıyasla"></button></td>
+          <td style="cursor:pointer" data-select="${c.iso3}">${colorDot}<b>${c.name_tr}</b> <span class="mono" style="font-size:10.5px;color:var(--ink-tertiary)">${c.iso3}</span><div style="font-size:10.5px;color:var(--ink-tertiary)">${c.reference_city}</div></td>
           <td class="mono">%${Number(p.corporate_standard_pct).toFixed(0)}</td>
           <td class="mono">%${Number(p.vat_standard_pct).toFixed(0)}</td>
           <td class="mono" style="color:${Number(p.crypto_tax_pct)===0?'var(--accent-sage)':'inherit'}">%${Number(p.crypto_tax_pct).toFixed(0)}</td>
@@ -832,7 +990,17 @@ ORDER BY tr.effective_year DESC;`
 
     window.setChartMode = m => { chartMode = m; ['modeCpi','modeIndex','modeGov'].forEach(id => document.getElementById(id).classList.remove('active')); document.getElementById(m==='cpi'?'modeCpi':(m==='index'?'modeIndex':'modeGov')).classList.add('active'); renderChart(); };
     window.setPeriodMode = m => { periodMode = m; document.getElementById('btnYearly').classList.toggle('active', m==='yearly'); document.getElementById('btnMonthly').classList.toggle('active', m==='monthly'); renderSimulator(); };
-    window.resetCompare = () => { comparedIsos = ['TUR', 'DEU', 'ARE']; renderScreener(); renderChart(); renderSimulator(); };
+    window.resetCompare = () => { comparedIsos = ['TUR', 'DEU', 'ARE']; sortKey = 'rank'; sortDir = 'asc'; renderScreener(); renderChart(); renderSimulator(); };
+    window.setSort = key => {
+      if (sortKey === key) { sortDir = sortDir === 'asc' ? 'desc' : 'asc'; }
+      else { sortKey = key; sortDir = key === 'name_tr' ? 'asc' : 'desc'; }
+      renderScreener();
+    };
+    window.togglePinSelected = () => {
+      pinSelected = !pinSelected;
+      document.getElementById('btnPinToggle').classList.toggle('active', pinSelected);
+      renderScreener();
+    };
     window.openDrawer = iso => {
       const c = cache.countries.find(x => x.iso3 === iso), p = cache.tax_profiles[iso];
       document.getElementById('drTier').textContent = c.tier === 1 ? 'İlk 30 — Tam Detaylı Model' : `Kademe ${c.tier} — Standart Model`;
@@ -854,6 +1022,10 @@ ORDER BY tr.effective_year DESC;`
     document.getElementById('grossSlider').addEventListener('input', renderSimulator);
     ['expatToggle','corpToggle','rentToggle'].forEach(id => document.getElementById(id).addEventListener('change', renderSimulator));
     document.querySelectorAll('#filterChips .chip').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('#filterChips .chip').forEach(b => b.classList.remove('active')); btn.classList.add('active'); activeFilter = btn.dataset.filter; renderScreener(); }));
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(() => { if (cache) renderChart(); });
+      ro.observe(document.getElementById('trajectoryChart'));
+    }
     init();
   </script>
 </body>
