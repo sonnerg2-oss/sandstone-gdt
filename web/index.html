@@ -80,6 +80,36 @@
     .col-picker-menu label { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-primary); padding: 4px 2px; cursor: pointer; }
     .col-picker-menu label:hover { color: var(--accent-bronze-dark); }
     .col-picker-title { font-size: 10.5px; font-weight: 700; color: var(--ink-tertiary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; padding-bottom: 5px; border-bottom: 1px solid var(--border-hairline); }
+    .col-picker-item { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 2px 0; }
+    .col-picker-item label { flex: 1; padding: 2px 0; }
+
+    /* Movable Bento Panels / Tables */
+    .bento-wide { grid-column: 1 / -1; min-height: 0; }
+    .bento.is-dragging-card .col-stack { min-height: 76px; border-radius: var(--radius-card); outline: 1.5px dashed var(--border-strong); outline-offset: 4px; transition: background 0.15s, outline-color 0.15s; }
+    .bento.is-dragging-card .bento-wide:empty { min-height: 54px; display: flex; align-items: center; justify-content: center; background: rgba(154, 123, 86, 0.06); }
+    .bento.is-dragging-card .bento-wide:empty::after { content: attr(data-drop-hint); font-size: 11.5px; color: var(--accent-bronze-dark); font-weight: 600; }
+    .bento.is-dragging-card .col-stack.zone-over { background: rgba(154, 123, 86, 0.12); outline-color: var(--accent-bronze-dark); }
+    .card { transition: box-shadow 0.15s, opacity 0.15s, transform 0.15s; position: relative; }
+    .card.card-dragging { opacity: 0.45; box-shadow: 0 12px 28px rgba(31, 29, 26, 0.14); }
+    .card.card-drop-before { box-shadow: inset 0 3px 0 0 var(--accent-bronze-dark), var(--shadow-card); }
+    .card.card-drop-after { box-shadow: inset 0 -3px 0 0 var(--accent-bronze-dark), var(--shadow-card); }
+    .card-head-left { display: flex; align-items: flex-start; gap: 8px; }
+    .card-drag-handle { cursor: grab; color: var(--ink-tertiary); font-size: 14px; padding: 3px 5px; border-radius: 6px; border: 1px solid transparent; user-select: none; line-height: 1; margin-top: 1px; transition: 0.12s; }
+    .card-drag-handle:hover { color: var(--ink-primary); background: var(--bg-inset); border-color: var(--border-hairline); }
+    .card-drag-handle:active { cursor: grabbing; }
+    .card-move-tools { display: inline-flex; align-items: center; gap: 3px; }
+    .card-tool-btn { border: 1px solid var(--border-hairline); background: var(--bg-inset); color: var(--ink-secondary); cursor: pointer; font-size: 11px; padding: 3px 6px; border-radius: 6px; line-height: 1.1; transition: 0.12s; }
+    .card-tool-btn:hover { color: var(--ink-primary); background: var(--bg-subtle); border-color: var(--border-strong); }
+    .card-tool-btn.active { background: var(--accent-bronze-dark); color: #fff; border-color: var(--accent-bronze-dark); }
+
+    /* Draggable Table Column Headers */
+    th.col-draggable { cursor: grab; position: sticky; top: 0; }
+    th.col-draggable:active { cursor: grabbing; }
+    th.col-dragging { opacity: 0.45; background: var(--bg-subtle); }
+    th.col-drop-left { box-shadow: inset 3px 0 0 0 var(--accent-bronze-dark); }
+    th.col-drop-right { box-shadow: inset -3px 0 0 0 var(--accent-bronze-dark); }
+    .col-grip { color: var(--border-strong); font-size: 10px; margin-right: 3px; letter-spacing: -1px; }
+    th.col-draggable:hover .col-grip { color: var(--accent-bronze-dark); }
     .legend-row { display: flex; gap: 14px; flex-wrap: wrap; font-size: 11.5px; color: var(--ink-secondary); margin-bottom: 8px; }
     .legend-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 5px; }
     .cofog-row { display: grid; grid-template-columns: 110px 1fr 44px; align-items: center; gap: 10px; font-size: 12px; margin-bottom: 7px; }
@@ -177,24 +207,35 @@
           <div class="tab" id="tabSql" onclick="switchView('sql')">Veri Sorgula (DuckDB-Wasm SQL) <span class="badge badge-sage">Yeni</span></div>
           <div class="tab" onclick="switchView('overview'); document.getElementById('secSim').scrollIntoView({behavior:'smooth'})">Elime Net Ne Geçer?</div>
         </div>
-        <div class="ticker mono">
+        <div class="ticker mono" style="align-items:center">
           <span>KAPSAM <b>100/100 ÜLKE</b></span>
           <span id="tickerFx">KUR <b>ECB REF</b></span>
           <span id="tickerFocus">SEÇİLİ <b>TÜRKİYE</b></span>
+          <button class="btn-subtle" style="padding:3px 8px;font-size:11px" onclick="resetPanelLayout()" title="Sürüklediğiniz panel/tablo yerleşimini varsayılana döndür">↺ Ekran Düzenini Sıfırla</button>
         </div>
       </nav>
 
       <!-- VIEW 1: OVERVIEW BENTO -->
       <section class="view-panel active" id="viewOverview">
-        <div class="bento">
-          <div class="col-stack">
-            <div class="card">
+        <div class="bento" id="bentoGrid">
+          <div class="col-stack bento-wide" id="zoneTop" data-zone="top" data-drop-hint="Paneli tam genişlik üst alana bırak"></div>
+          <div class="col-stack" id="colLeft" data-zone="left">
+            <div class="card" id="secKpi" data-card="secKpi">
               <div class="card-head">
-                <div>
-                  <h2 class="card-title" id="kpiHeading">Bir Bakışta Ekonomi — Türkiye</h2>
-                  <div class="card-sub" id="kpiSub">2026 güncel verileri ve 2019'dan bugüne gidişat özeti</div>
+                <div class="card-head-left">
+                  <span class="card-drag-handle" title="Bu kartı sürükleyip başka bir konuma bırak">⋮⋮</span>
+                  <div>
+                    <h2 class="card-title" id="kpiHeading">Bir Bakışta Ekonomi — Türkiye</h2>
+                    <div class="card-sub" id="kpiSub">2026 güncel verileri ve 2019'dan bugüne gidişat özeti</div>
+                  </div>
                 </div>
-                <button class="btn-subtle" onclick="openDrawer(selectedIso)">Ülke Detay Kartı →</button>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                  <button class="btn-subtle" onclick="openDrawer(selectedIso)">Ülke Detay Kartı →</button>
+                  <span class="card-move-tools">
+                    <button class="card-tool-btn" onclick="swapCardColumn('secKpi')" title="Diğer sütuna taşı (Sol ↔ Sağ)">⇄</button>
+                    <button class="card-tool-btn" data-wide-btn="secKpi" onclick="toggleCardWide('secKpi')" title="Tam genişlik / Normal sütun">⤢</button>
+                  </span>
+                </div>
               </div>
               <div class="kpi-grid">
                 <div class="kpi"><div class="kpi-top"><span>Hayat Pahalılığı</span><span class="badge" id="kpiCpiBadge">2026</span></div><div class="kpi-val mono" id="kpiCpi">--</div><div id="sparkCpi"></div></div>
@@ -204,16 +245,23 @@
               </div>
             </div>
 
-            <div class="card" id="secChart">
+            <div class="card" id="secChart" data-card="secChart">
               <div class="card-head">
-                <div>
-                  <h2 class="card-title">Hayat Pahalılığı Yıllara Göre Nasıl Değişti? (2019–2026)</h2>
-                  <div class="card-sub">Tablodaki aç/kapa düğmeleriyle en fazla 4 ülkeyi aynı grafikte kıyaslayın</div>
+                <div class="card-head-left">
+                  <span class="card-drag-handle" title="Grafik panelini sürükleyip başka bir konuma bırak">⋮⋮</span>
+                  <div>
+                    <h2 class="card-title">Hayat Pahalılığı Yıllara Göre Nasıl Değişti? (2019–2026)</h2>
+                    <div class="card-sub">Tablodaki aç/kapa düğmeleriyle en fazla 4 ülkeyi aynı grafikte kıyaslayın</div>
+                  </div>
                 </div>
-                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
                   <button class="btn-subtle active" id="modeCpi" onclick="setChartMode('cpi')">Yıllık Enflasyon (%)</button>
                   <button class="btn-subtle" id="modeIndex" onclick="setChartMode('index')">2019 = 100 Birikimli</button>
                   <button class="btn-subtle" id="modeGov" onclick="setChartMode('gov')">Devlet Harcaması (%)</button>
+                  <span class="card-move-tools">
+                    <button class="card-tool-btn" onclick="swapCardColumn('secChart')" title="Diğer sütuna taşı (Sol ↔ Sağ)">⇄</button>
+                    <button class="card-tool-btn" data-wide-btn="secChart" onclick="toggleCardWide('secChart')" title="Tam genişlik / Normal sütun">⤢</button>
+                  </span>
                 </div>
               </div>
               <div class="legend-row" id="chartLegend"></div>
@@ -231,22 +279,29 @@
             </div>
           </div>
 
-          <div class="col-stack">
-            <div class="card" id="secScreener">
+          <div class="col-stack" id="colRight" data-zone="right">
+            <div class="card" id="secScreener" data-card="secScreener">
               <div class="card-head">
-                <div>
-                  <h2 class="card-title">Ülkeleri Karşılaştır (İlk 100 Ekonomi)</h2>
-                  <div class="card-sub">Satırları sürükleyerek veya oklarla sırasını değiştirin, yıldızla kendi listenizi oluşturun</div>
+                <div class="card-head-left">
+                  <span class="card-drag-handle" title="Tablo panelini sürükleyip başka bir konuma bırak">⋮⋮</span>
+                  <div>
+                    <h2 class="card-title">Ülkeleri Karşılaştır (İlk 100 Ekonomi)</h2>
+                    <div class="card-sub">Paneli, satırları ve sütun başlıklarını sürükleyerek kendi düzeninizi kurun</div>
+                  </div>
                 </div>
                 <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
                   <div class="col-picker-wrap">
-                    <button class="btn-subtle" id="btnColPicker" onclick="toggleColPicker(event)" title="Tabloda görünecek sütunları seçin">Sütunlar ▾</button>
+                    <button class="btn-subtle" id="btnColPicker" onclick="toggleColPicker(event)" title="Tabloda görünecek sütunları seçin ve sıralayın">Sütunlar ▾</button>
                     <div class="col-picker-menu" id="colPickerMenu" onclick="event.stopPropagation()">
-                      <div class="col-picker-title">Görünür Sütunlar</div>
+                      <div class="col-picker-title">Sütunlar (Seç &amp; Sırala)</div>
                       <div id="colPickerList"></div>
                     </div>
                   </div>
                   <span class="badge" id="shownCount">100 ülke</span>
+                  <span class="card-move-tools">
+                    <button class="card-tool-btn" onclick="swapCardColumn('secScreener')" title="Diğer sütuna taşı (Sol ↔ Sağ)">⇄</button>
+                    <button class="card-tool-btn" data-wide-btn="secScreener" onclick="toggleCardWide('secScreener')" title="Tam genişlik / Normal sütun">⤢</button>
+                  </span>
                 </div>
               </div>
               <div class="chips" id="filterChips">
@@ -277,15 +332,22 @@
               </div>
             </div>
 
-            <div class="card" id="secSim">
+            <div class="card" id="secSim" data-card="secSim">
               <div class="card-head">
-                <div>
-                  <h2 class="card-title" id="simTitle">Elime Net Ne Geçer? — Türkiye</h2>
-                  <div class="card-sub">Gelirini seç, vergi ve kesintilerden sonra cebine kalacak net parayı gör</div>
+                <div class="card-head-left">
+                  <span class="card-drag-handle" title="Hesaplayıcı panelini sürükleyip başka bir konuma bırak">⋮⋮</span>
+                  <div>
+                    <h2 class="card-title" id="simTitle">Elime Net Ne Geçer? — Türkiye</h2>
+                    <div class="card-sub">Gelirini seç, vergi ve kesintilerden sonra cebine kalacak net parayı gör</div>
+                  </div>
                 </div>
-                <div style="display:flex;gap:6px">
+                <div style="display:flex;gap:6px;align-items:center">
                   <button class="btn-subtle active" id="btnYearly" onclick="setPeriodMode('yearly')">Yıllık</button>
                   <button class="btn-subtle" id="btnMonthly" onclick="setPeriodMode('monthly')">Aylık</button>
+                  <span class="card-move-tools">
+                    <button class="card-tool-btn" onclick="swapCardColumn('secSim')" title="Diğer sütuna taşı (Sol ↔ Sağ)">⇄</button>
+                    <button class="card-tool-btn" data-wide-btn="secSim" onclick="toggleCardWide('secSim')" title="Tam genişlik / Normal sütun">⤢</button>
+                  </span>
                 </div>
               </div>
               <div class="sim-grid">
@@ -312,6 +374,7 @@
               </div>
             </div>
           </div>
+          <div class="col-stack bento-wide" id="zoneBottom" data-zone="bottom" data-drop-hint="Paneli tam genişlik alt alana bırak"></div>
         </div>
       </section>
 
@@ -405,11 +468,46 @@
       { key: 'rent', label: 'Kira ($)', sortable: true, defaultOn: false },
       { key: 'spark', label: 'Gidişat', sortable: false, defaultOn: true },
     ];
+    const DEFAULT_PANEL_LAYOUT = { top: [], left: ['secKpi', 'secChart'], right: ['secScreener', 'secSim'], bottom: [] };
+    const ALL_CARD_IDS = ['secKpi', 'secChart', 'secScreener', 'secSim'];
     let pinSelected = true, sortKey = 'rank', sortDir = 'asc', chartHoverIdx = -1;
     let customOrder = [];
     let favorites = ['TUR', 'DEU', 'ARE', 'USA', 'GBR', 'SGP'];
+    let columnOrder = ALL_COLUMNS.map(c => c.key);
     let visibleCols = ALL_COLUMNS.filter(c => c.defaultOn).map(c => c.key);
-    let draggedIso = null;
+    let panelLayout = JSON.parse(JSON.stringify(DEFAULT_PANEL_LAYOUT));
+    let activeDragKind = null; // 'card' | 'row' | 'col' | 'sqlcol'
+    let draggedIso = null, draggedColKey = null, draggedCardId = null, draggedSqlCol = null;
+    let sqlSortCol = null, sqlSortDir = 'asc';
+
+    function sanitizePanelLayout(layout) {
+      const clean = { top: [], left: [], right: [], bottom: [] };
+      const seen = new Set();
+      for (const zone of ['top', 'left', 'right', 'bottom']) {
+        const arr = Array.isArray(layout?.[zone]) ? layout[zone] : [];
+        for (const id of arr) {
+          if (ALL_CARD_IDS.includes(id) && !seen.has(id)) {
+            clean[zone].push(id);
+            seen.add(id);
+          }
+        }
+      }
+      for (const id of ALL_CARD_IDS) {
+        if (!seen.has(id)) {
+          (id === 'secKpi' || id === 'secChart' ? clean.left : clean.right).push(id);
+        }
+      }
+      return clean;
+    }
+
+    function ensureColumnOrder() {
+      const valid = ALL_COLUMNS.map(c => c.key);
+      const cleaned = columnOrder.filter(k => valid.includes(k));
+      for (const k of valid) { if (!cleaned.includes(k)) cleaned.push(k); }
+      columnOrder = cleaned;
+      visibleCols = columnOrder.filter(k => visibleCols.includes(k));
+      if (!visibleCols.length) visibleCols = ALL_COLUMNS.filter(c => c.defaultOn).map(c => c.key);
+    }
 
     function loadListPrefs() {
       try {
@@ -420,19 +518,157 @@
         if (Array.isArray(prefs.favorites)) favorites = prefs.favorites;
         if (Array.isArray(prefs.comparedIsos) && prefs.comparedIsos.length) comparedIsos = prefs.comparedIsos.slice(0, 4);
         if (typeof prefs.selectedIso === 'string') selectedIso = prefs.selectedIso;
+        if (Array.isArray(prefs.columnOrder) && prefs.columnOrder.length) columnOrder = prefs.columnOrder;
         if (Array.isArray(prefs.visibleCols) && prefs.visibleCols.length) visibleCols = prefs.visibleCols;
+        if (prefs.panelLayout) panelLayout = sanitizePanelLayout(prefs.panelLayout);
         if (typeof prefs.pinSelected === 'boolean') pinSelected = prefs.pinSelected;
         if (typeof prefs.sortKey === 'string') sortKey = prefs.sortKey;
         if (prefs.sortDir === 'asc' || prefs.sortDir === 'desc') sortDir = prefs.sortDir;
+        ensureColumnOrder();
       } catch (_) {}
     }
 
     function saveListPrefs() {
       try {
         localStorage.setItem(PREFS_KEY, JSON.stringify({
-          customOrder, favorites, comparedIsos, selectedIso, visibleCols, pinSelected, sortKey, sortDir
+          customOrder, favorites, comparedIsos, selectedIso, columnOrder, visibleCols, panelLayout, pinSelected, sortKey, sortDir
         }));
       } catch (_) {}
+    }
+
+    function applyPanelLayout() {
+      panelLayout = sanitizePanelLayout(panelLayout);
+      const zoneEls = {
+        top: document.getElementById('zoneTop'),
+        left: document.getElementById('colLeft'),
+        right: document.getElementById('colRight'),
+        bottom: document.getElementById('zoneBottom'),
+      };
+      for (const [zone, ids] of Object.entries(panelLayout)) {
+        const el = zoneEls[zone];
+        if (!el) continue;
+        for (const id of ids) {
+          const card = document.getElementById(id);
+          if (card) el.appendChild(card);
+        }
+      }
+      document.querySelectorAll('[data-wide-btn]').forEach(btn => {
+        const id = btn.dataset.wideBtn;
+        const isWide = panelLayout.top.includes(id) || panelLayout.bottom.includes(id);
+        btn.classList.toggle('active', isWide);
+        btn.title = isWide ? 'Normal sütuna geri al' : 'Tam genişlik yap';
+      });
+      if (cache) requestAnimationFrame(() => renderChart());
+    }
+
+    function setupCardDragAndDrop() {
+      const grid = document.getElementById('bentoGrid');
+      const zones = [
+        document.getElementById('zoneTop'),
+        document.getElementById('colLeft'),
+        document.getElementById('colRight'),
+        document.getElementById('zoneBottom'),
+      ];
+
+      function clearCardIndicators() {
+        grid.classList.remove('is-dragging-card');
+        zones.forEach(z => z.classList.remove('zone-over'));
+        document.querySelectorAll('.card').forEach(c => c.classList.remove('card-dragging', 'card-drop-before', 'card-drop-after'));
+      }
+
+      function moveCardTo(cardId, targetZone, targetCardId = null, insertAfter = false) {
+        if (!cardId || !ALL_CARD_IDS.includes(cardId)) return;
+        for (const z of ['top', 'left', 'right', 'bottom']) {
+          panelLayout[z] = panelLayout[z].filter(id => id !== cardId);
+        }
+        const arr = panelLayout[targetZone] || panelLayout.right;
+        if (targetCardId && arr.includes(targetCardId)) {
+          const idx = arr.indexOf(targetCardId);
+          arr.splice(insertAfter ? idx + 1 : idx, 0, cardId);
+        } else {
+          arr.push(cardId);
+        }
+        applyPanelLayout();
+        saveListPrefs();
+      }
+
+      document.querySelectorAll('.card[data-card]').forEach(card => {
+        const handle = card.querySelector('.card-drag-handle');
+        if (handle) {
+          handle.addEventListener('pointerdown', () => { card.draggable = true; });
+          handle.addEventListener('pointerup', () => { card.draggable = false; });
+        }
+
+        card.addEventListener('dragstart', e => {
+          if (activeDragKind && activeDragKind !== 'card') return;
+          if (!card.draggable) return;
+          activeDragKind = 'card';
+          draggedCardId = card.dataset.card;
+          card.classList.add('card-dragging');
+          grid.classList.add('is-dragging-card');
+          e.dataTransfer.effectAllowed = 'move';
+          try { e.dataTransfer.setData('text/plain', 'card:' + draggedCardId); } catch (_) {}
+        });
+
+        card.addEventListener('dragend', () => {
+          card.draggable = false;
+          if (activeDragKind === 'card') {
+            activeDragKind = null;
+            draggedCardId = null;
+            clearCardIndicators();
+          }
+        });
+
+        card.addEventListener('dragover', e => {
+          if (activeDragKind !== 'card' || !draggedCardId || draggedCardId === card.dataset.card) return;
+          e.preventDefault();
+          e.stopPropagation();
+          e.dataTransfer.dropEffect = 'move';
+          const rect = card.getBoundingClientRect();
+          const after = (e.clientY - rect.top) > rect.height / 2;
+          card.classList.toggle('card-drop-before', !after);
+          card.classList.toggle('card-drop-after', after);
+        });
+
+        card.addEventListener('dragleave', () => {
+          card.classList.remove('card-drop-before', 'card-drop-after');
+        });
+
+        card.addEventListener('drop', e => {
+          if (activeDragKind !== 'card' || !draggedCardId || draggedCardId === card.dataset.card) return;
+          e.preventDefault();
+          e.stopPropagation();
+          const rect = card.getBoundingClientRect();
+          const after = (e.clientY - rect.top) > rect.height / 2;
+          const targetZone = card.parentElement?.dataset?.zone || 'right';
+          moveCardTo(draggedCardId, targetZone, card.dataset.card, after);
+          activeDragKind = null;
+          draggedCardId = null;
+          clearCardIndicators();
+          showToast('Panel yerleşimi güncellendi ve kaydedildi.');
+        });
+      });
+
+      zones.forEach(zone => {
+        zone.addEventListener('dragover', e => {
+          if (activeDragKind !== 'card' || !draggedCardId) return;
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'move';
+          zone.classList.add('zone-over');
+        });
+        zone.addEventListener('dragleave', e => {
+          if (e.target === zone) zone.classList.remove('zone-over');
+        });
+        zone.addEventListener('drop', e => {
+          if (activeDragKind !== 'card' || !draggedCardId) return;
+          e.preventDefault();
+          moveCardTo(draggedCardId, zone.dataset.zone, null, false);
+          activeDragKind = null;
+          draggedCardId = null;
+          clearCardIndicators();
+          showToast('Panel yeni alana taşındı ve kaydedildi.');
+        });
+      });
     }
 
     function ensureCustomOrder() {
@@ -687,18 +923,81 @@ ORDER BY tr.effective_year DESC;`
       }
     }
 
-    function renderSqlTable(cols, rows, ms, engineLabel) {
-      lastSqlCols = cols;
-      lastSqlRows = rows;
-      document.getElementById('sqlTiming').textContent = `${rows.length} satır · ${ms} ms · ${engineLabel}`;
-      document.getElementById('sqlRowInfo').textContent = `${rows.length} sonuç listelendi (${cols.join(', ')})`;
+    function drawSqlTableDom() {
       const tbl = document.getElementById('sqlResultTable');
-      if (!cols.length) {
+      if (!lastSqlCols.length) {
         tbl.innerHTML = '<thead><tr><th>Sonuç yok</th></tr></thead><tbody></tbody>';
         return;
       }
-      tbl.innerHTML = `<thead><tr>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead>` +
-        `<tbody class="mono">${rows.slice(0, 200).map(r => `<tr>${cols.map(c => `<td>${r[c] === null || r[c] === undefined ? '—' : r[c]}</td>`).join('')}</tr>`).join('')}</tbody>`;
+      const rows = [...lastSqlRows];
+      if (sqlSortCol && lastSqlCols.includes(sqlSortCol)) {
+        const mult = sqlSortDir === 'asc' ? 1 : -1;
+        rows.sort((a, b) => {
+          const va = a[sqlSortCol], vb = b[sqlSortCol];
+          if (va === null || va === undefined) return 1;
+          if (vb === null || vb === undefined) return -1;
+          if (typeof va === 'number' && typeof vb === 'number') return (va - vb) * mult;
+          return String(va).localeCompare(String(vb), 'tr', { numeric: true }) * mult;
+        });
+      }
+      tbl.innerHTML = `<thead><tr>${lastSqlCols.map(c => {
+        const ind = sqlSortCol === c ? (sqlSortDir === 'asc' ? ' ↑' : ' ↓') : '';
+        return `<th class="sortable col-draggable ${sqlSortCol === c ? 'sorted' : ''}" draggable="true" data-sqlcol="${c}" title="Sıralamak için tıkla, yer değiştirmek için sürükle"><span class="col-grip">⋮⋮</span>${c}${ind}</th>`;
+      }).join('')}</tr></thead>` +
+        `<tbody class="mono">${rows.slice(0, 200).map(r => `<tr>${lastSqlCols.map(c => `<td>${r[c] === null || r[c] === undefined ? '—' : r[c]}</td>`).join('')}</tr>`).join('')}</tbody>`;
+
+      tbl.querySelectorAll('th[data-sqlcol]').forEach(th => {
+        th.addEventListener('click', () => {
+          const col = th.dataset.sqlcol;
+          if (sqlSortCol === col) sqlSortDir = sqlSortDir === 'asc' ? 'desc' : 'asc';
+          else { sqlSortCol = col; sqlSortDir = 'desc'; }
+          drawSqlTableDom();
+        });
+        th.addEventListener('dragstart', e => {
+          activeDragKind = 'sqlcol';
+          draggedSqlCol = th.dataset.sqlcol;
+          th.classList.add('col-dragging');
+          e.dataTransfer.effectAllowed = 'move';
+          try { e.dataTransfer.setData('text/plain', 'sqlcol:' + draggedSqlCol); } catch (_) {}
+        });
+        th.addEventListener('dragend', () => {
+          if (activeDragKind === 'sqlcol') activeDragKind = null;
+          draggedSqlCol = null;
+          tbl.querySelectorAll('th').forEach(x => x.classList.remove('col-dragging', 'col-drop-left', 'col-drop-right'));
+        });
+        th.addEventListener('dragover', e => {
+          if (activeDragKind !== 'sqlcol' || !draggedSqlCol || draggedSqlCol === th.dataset.sqlcol) return;
+          e.preventDefault();
+          const rect = th.getBoundingClientRect();
+          const right = (e.clientX - rect.left) > rect.width / 2;
+          th.classList.toggle('col-drop-left', !right);
+          th.classList.toggle('col-drop-right', right);
+        });
+        th.addEventListener('dragleave', () => th.classList.remove('col-drop-left', 'col-drop-right'));
+        th.addEventListener('drop', e => {
+          if (activeDragKind !== 'sqlcol' || !draggedSqlCol || draggedSqlCol === th.dataset.sqlcol) return;
+          e.preventDefault();
+          const target = th.dataset.sqlcol;
+          const rect = th.getBoundingClientRect();
+          const right = (e.clientX - rect.left) > rect.width / 2;
+          lastSqlCols = lastSqlCols.filter(x => x !== draggedSqlCol);
+          const idx = lastSqlCols.indexOf(target);
+          lastSqlCols.splice(right ? idx + 1 : idx, 0, draggedSqlCol);
+          activeDragKind = null;
+          draggedSqlCol = null;
+          drawSqlTableDom();
+        });
+      });
+    }
+
+    function renderSqlTable(cols, rows, ms, engineLabel) {
+      lastSqlCols = [...cols];
+      lastSqlRows = rows;
+      sqlSortCol = null;
+      sqlSortDir = 'asc';
+      document.getElementById('sqlTiming').textContent = `${rows.length} satır · ${ms} ms · ${engineLabel}`;
+      document.getElementById('sqlRowInfo').textContent = `${rows.length} sonuç listelendi · Sütun başlıklarını sürükleyip yer değiştirebilir veya tıklayıp sıralayabilirsiniz`;
+      drawSqlTableDom();
     }
 
     function runSqlFallback() {
@@ -807,6 +1106,8 @@ ORDER BY tr.effective_year DESC;`
       ensureCustomOrder();
       if (!cache.countries.some(c => c.iso3 === selectedIso)) selectedIso = 'TUR';
       document.getElementById('btnPinToggle').classList.toggle('active', pinSelected);
+      applyPanelLayout();
+      setupCardDragAndDrop();
       renderColPicker();
       renderAll();
     }
@@ -953,14 +1254,24 @@ ORDER BY tr.effective_year DESC;`
     }
 
     function renderColPicker() {
+      ensureColumnOrder();
       const box = document.getElementById('colPickerList');
       if (!box) return;
-      box.innerHTML = ALL_COLUMNS.map(col => `
-        <label>
-          <input type="checkbox" value="${col.key}" ${visibleCols.includes(col.key) ? 'checked' : ''} onchange="toggleColumn('${col.key}')" />
-          <span>${col.label}</span>
-        </label>
-      `).join('');
+      const colMap = Object.fromEntries(ALL_COLUMNS.map(c => [c.key, c]));
+      box.innerHTML = columnOrder.map(key => {
+        const col = colMap[key];
+        return `
+        <div class="col-picker-item">
+          <label>
+            <input type="checkbox" value="${col.key}" ${visibleCols.includes(col.key) ? 'checked' : ''} onchange="toggleColumn('${col.key}')" />
+            <span>${col.label}</span>
+          </label>
+          <span>
+            <button class="move-btn" style="opacity:0.9" onclick="moveColumnOrder('${col.key}', -1)" title="Sütunu sola al">▲</button>
+            <button class="move-btn" style="opacity:0.9" onclick="moveColumnOrder('${col.key}', 1)" title="Sütunu sağa al">▼</button>
+          </span>
+        </div>`;
+      }).join('');
     }
 
     function updateSortIndicators() {
@@ -1080,17 +1391,64 @@ ORDER BY tr.effective_year DESC;`
         return (a.rank - b.rank) * dirMult;
       });
 
-      const activeCols = ALL_COLUMNS.filter(col => visibleCols.includes(col.key));
+      ensureColumnOrder();
+      const colMap = Object.fromEntries(ALL_COLUMNS.map(c => [c.key, c]));
+      const activeCols = visibleCols.map(k => colMap[k]).filter(Boolean);
       const thead = document.getElementById('screenerHead');
       thead.innerHTML = `<tr>
-        <th style="width:62px" title="Sürükle veya oklarla taşı">Sıra</th>
+        <th style="width:62px" title="Sürükle veya oklarla satırı taşı">Sıra</th>
         <th style="width:40px">Kıyas</th>
         <th class="sortable" data-sort="name_tr" onclick="setSort('name_tr')">Ülke <span class="sort-ind" id="sort_name_tr"></span></th>
         ${activeCols.map(col => col.sortable
-          ? `<th class="sortable" data-sort="${col.key}" onclick="setSort('${col.key}')">${col.label} <span class="sort-ind" id="sort_${col.key}"></span></th>`
-          : `<th>${col.label}</th>`
+          ? `<th class="sortable col-draggable" draggable="true" data-col="${col.key}" data-sort="${col.key}" onclick="setSort('${col.key}')" title="Sıralamak için tıkla, sütunu taşımak için sürükle"><span class="col-grip">⋮⋮</span>${col.label} <span class="sort-ind" id="sort_${col.key}"></span></th>`
+          : `<th class="col-draggable" draggable="true" data-col="${col.key}" title="Sütunu taşımak için sürükle"><span class="col-grip">⋮⋮</span>${col.label}</th>`
         ).join('')}
       </tr>`;
+
+      thead.querySelectorAll('th[data-col]').forEach(th => {
+        th.addEventListener('dragstart', e => {
+          e.stopPropagation();
+          activeDragKind = 'col';
+          draggedColKey = th.dataset.col;
+          th.classList.add('col-dragging');
+          e.dataTransfer.effectAllowed = 'move';
+          try { e.dataTransfer.setData('text/plain', 'col:' + draggedColKey); } catch (_) {}
+        });
+        th.addEventListener('dragend', () => {
+          if (activeDragKind === 'col') activeDragKind = null;
+          draggedColKey = null;
+          thead.querySelectorAll('th').forEach(x => x.classList.remove('col-dragging', 'col-drop-left', 'col-drop-right'));
+        });
+        th.addEventListener('dragover', e => {
+          if (activeDragKind !== 'col' || !draggedColKey || draggedColKey === th.dataset.col) return;
+          e.preventDefault();
+          e.stopPropagation();
+          e.dataTransfer.dropEffect = 'move';
+          const rect = th.getBoundingClientRect();
+          const right = (e.clientX - rect.left) > rect.width / 2;
+          th.classList.toggle('col-drop-left', !right);
+          th.classList.toggle('col-drop-right', right);
+        });
+        th.addEventListener('dragleave', () => th.classList.remove('col-drop-left', 'col-drop-right'));
+        th.addEventListener('drop', e => {
+          if (activeDragKind !== 'col' || !draggedColKey || draggedColKey === th.dataset.col) return;
+          e.preventDefault();
+          e.stopPropagation();
+          const targetKey = th.dataset.col;
+          const rect = th.getBoundingClientRect();
+          const right = (e.clientX - rect.left) > rect.width / 2;
+          columnOrder = columnOrder.filter(k => k !== draggedColKey);
+          const idx = columnOrder.indexOf(targetKey);
+          columnOrder.splice(right ? idx + 1 : idx, 0, draggedColKey);
+          ensureColumnOrder();
+          activeDragKind = null;
+          draggedColKey = null;
+          saveListPrefs();
+          renderColPicker();
+          renderScreener();
+          showToast('Tablo sütun sırası güncellendi.');
+        });
+      });
 
       updateSortIndicators();
       document.getElementById('shownCount').textContent = `${filtered.length} ülke`;
@@ -1151,22 +1509,26 @@ ORDER BY tr.effective_year DESC;`
         </tr>`;
       }).join('');
 
-      // Attach row drag-and-drop listeners
+      // Attach row drag-and-drop listeners (isolated from card & column drags)
       tbody.querySelectorAll('tr[draggable="true"]').forEach(tr => {
         tr.addEventListener('dragstart', e => {
+          e.stopPropagation();
+          activeDragKind = 'row';
           draggedIso = tr.dataset.iso;
           tr.classList.add('dragging');
           e.dataTransfer.effectAllowed = 'move';
-          try { e.dataTransfer.setData('text/plain', draggedIso); } catch (_) {}
+          try { e.dataTransfer.setData('text/plain', 'row:' + draggedIso); } catch (_) {}
         });
         tr.addEventListener('dragend', () => {
+          if (activeDragKind === 'row') activeDragKind = null;
           draggedIso = null;
           tr.classList.remove('dragging');
           tbody.querySelectorAll('tr').forEach(r => r.classList.remove('drag-over-top', 'drag-over-bottom'));
         });
         tr.addEventListener('dragover', e => {
-          if (!draggedIso || draggedIso === tr.dataset.iso) return;
+          if (activeDragKind !== 'row' || !draggedIso || draggedIso === tr.dataset.iso) return;
           e.preventDefault();
+          e.stopPropagation();
           e.dataTransfer.dropEffect = 'move';
           const rect = tr.getBoundingClientRect();
           const after = (e.clientY - rect.top) > rect.height / 2;
@@ -1177,11 +1539,14 @@ ORDER BY tr.effective_year DESC;`
           tr.classList.remove('drag-over-top', 'drag-over-bottom');
         });
         tr.addEventListener('drop', e => {
+          if (activeDragKind !== 'row' || !draggedIso) return;
           e.preventDefault();
+          e.stopPropagation();
           const targetIso = tr.dataset.iso;
           const rect = tr.getBoundingClientRect();
           const after = (e.clientY - rect.top) > rect.height / 2;
           tr.classList.remove('drag-over-top', 'drag-over-bottom');
+          activeDragKind = null;
           reorderByDrag(draggedIso, targetIso, after, visibleIsos);
         });
       });
@@ -1263,11 +1628,52 @@ ORDER BY tr.effective_year DESC;`
 
     window.setChartMode = m => { chartMode = m; ['modeCpi','modeIndex','modeGov'].forEach(id => document.getElementById(id).classList.remove('active')); document.getElementById(m==='cpi'?'modeCpi':(m==='index'?'modeIndex':'modeGov')).classList.add('active'); renderChart(); };
     window.setPeriodMode = m => { periodMode = m; document.getElementById('btnYearly').classList.toggle('active', m==='yearly'); document.getElementById('btnMonthly').classList.toggle('active', m==='monthly'); renderSimulator(); };
+    window.swapCardColumn = cardId => {
+      const inLeft = panelLayout.left.includes(cardId);
+      const inRight = panelLayout.right.includes(cardId);
+      for (const z of ['top', 'left', 'right', 'bottom']) panelLayout[z] = panelLayout[z].filter(id => id !== cardId);
+      if (inLeft) panelLayout.right.unshift(cardId);
+      else if (inRight) panelLayout.left.unshift(cardId);
+      else panelLayout.left.push(cardId);
+      applyPanelLayout();
+      saveListPrefs();
+      showToast('Panel diğer sütuna taşındı.');
+    };
+    window.toggleCardWide = cardId => {
+      const isWide = panelLayout.top.includes(cardId) || panelLayout.bottom.includes(cardId);
+      for (const z of ['top', 'left', 'right', 'bottom']) panelLayout[z] = panelLayout[z].filter(id => id !== cardId);
+      if (isWide) {
+        (cardId === 'secKpi' || cardId === 'secChart' ? panelLayout.left : panelLayout.right).unshift(cardId);
+      } else {
+        panelLayout.top.push(cardId);
+      }
+      applyPanelLayout();
+      saveListPrefs();
+    };
+    window.resetPanelLayout = () => {
+      panelLayout = JSON.parse(JSON.stringify(DEFAULT_PANEL_LAYOUT));
+      applyPanelLayout();
+      saveListPrefs();
+      showToast('Tüm panel ve tablo konumları varsayılan düzene döndürüldü.');
+    };
+    window.moveColumnOrder = (key, delta) => {
+      ensureColumnOrder();
+      const idx = columnOrder.indexOf(key);
+      const next = idx + delta;
+      if (idx === -1 || next < 0 || next >= columnOrder.length) return;
+      [columnOrder[idx], columnOrder[next]] = [columnOrder[next], columnOrder[idx]];
+      ensureColumnOrder();
+      saveListPrefs();
+      renderColPicker();
+      renderScreener();
+    };
     window.resetCompare = () => {
       comparedIsos = ['TUR', 'DEU', 'ARE'];
       selectedIso = 'TUR';
       favorites = ['TUR', 'DEU', 'ARE', 'USA', 'GBR', 'SGP'];
+      columnOrder = ALL_COLUMNS.map(c => c.key);
       visibleCols = ALL_COLUMNS.filter(c => c.defaultOn).map(c => c.key);
+      panelLayout = JSON.parse(JSON.stringify(DEFAULT_PANEL_LAYOUT));
       customOrder = cache ? cache.countries.map(c => c.iso3) : [];
       pinSelected = true;
       sortKey = 'rank';
@@ -1275,9 +1681,10 @@ ORDER BY tr.effective_year DESC;`
       activeFilter = 'ALL';
       document.querySelectorAll('#filterChips .chip').forEach(b => b.classList.toggle('active', b.dataset.filter === 'ALL'));
       try { localStorage.removeItem(PREFS_KEY); } catch (_) {}
+      applyPanelLayout();
       renderColPicker();
       renderAll();
-      showToast('Liste düzeni, özel sıralama ve sütunlar varsayılana sıfırlandı.');
+      showToast('Panel yerleşimi, özel sıralama ve sütunlar varsayılana sıfırlandı.');
     };
     window.setSort = key => {
       if (sortKey === key) { sortDir = sortDir === 'asc' ? 'desc' : 'asc'; }
@@ -1313,12 +1720,14 @@ ORDER BY tr.effective_year DESC;`
       } else {
         visibleCols.push(key);
       }
+      ensureColumnOrder();
       saveListPrefs();
+      renderColPicker();
       renderScreener();
     };
     window.exportListPrefs = () => {
       saveListPrefs();
-      const payload = { version: 1, exportedAt: new Date().toISOString(), customOrder, favorites, comparedIsos, selectedIso, visibleCols, pinSelected, sortKey, sortDir };
+      const payload = { version: 2, exportedAt: new Date().toISOString(), customOrder, favorites, comparedIsos, selectedIso, columnOrder, visibleCols, panelLayout, pinSelected, sortKey, sortDir };
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
       a.download = 'sandstone-liste-duzenim.json';
@@ -1336,12 +1745,16 @@ ORDER BY tr.effective_year DESC;`
           if (Array.isArray(prefs.favorites)) favorites = prefs.favorites;
           if (Array.isArray(prefs.comparedIsos) && prefs.comparedIsos.length) comparedIsos = prefs.comparedIsos.slice(0, 4);
           if (typeof prefs.selectedIso === 'string') selectedIso = prefs.selectedIso;
+          if (Array.isArray(prefs.columnOrder) && prefs.columnOrder.length) columnOrder = prefs.columnOrder;
           if (Array.isArray(prefs.visibleCols) && prefs.visibleCols.length) visibleCols = prefs.visibleCols;
+          if (prefs.panelLayout) panelLayout = sanitizePanelLayout(prefs.panelLayout);
           if (typeof prefs.pinSelected === 'boolean') pinSelected = prefs.pinSelected;
           if (typeof prefs.sortKey === 'string') sortKey = prefs.sortKey;
           if (prefs.sortDir === 'asc' || prefs.sortDir === 'desc') sortDir = prefs.sortDir;
+          ensureColumnOrder();
           ensureCustomOrder();
           saveListPrefs();
+          applyPanelLayout();
           renderColPicker();
           renderAll();
           showToast('Kayıtlı liste düzeniniz başarıyla yüklendi.');
