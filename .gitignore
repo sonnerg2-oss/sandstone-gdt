@@ -1,0 +1,7 @@
+/target
+/web/pkg
+/web/node_modules
+/data/tmp
+/schemas/generated
+/_site
+.DS_Store

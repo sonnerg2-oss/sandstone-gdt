@@ -1,0 +1,29 @@
+{
+  "country_iso3": "HUN",
+  "tax_year": 2026,
+  "currency": "HUF",
+  "reference_city": "Budapest",
+  "model_kind": "standard_bracket",
+  "vat_standard_pct": "27.00",
+  "corporate_standard_pct": "9.00",
+  "dividend_withholding_pct": "15.00",
+  "capital_gains_pct": "15.00",
+  "crypto_tax_pct": "15.00",
+  "standard_deduction_local": "0",
+  "subnational_flat_pct": "0.00",
+  "income_brackets": [
+    {
+      "up_to_local": null,
+      "rate_pct": "15.00"
+    }
+  ],
+  "social_security": {
+    "employee_rate_pct": "18.50",
+    "employer_rate_pct": "13.00",
+    "annual_cap_local": null,
+    "expat_exempt": false
+  },
+  "source_url": "https://nav.gov.hu",
+  "effective_from": "2026-01-01",
+  "data_status": "actual"
+}

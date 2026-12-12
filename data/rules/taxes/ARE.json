@@ -1,0 +1,29 @@
+{
+  "country_iso3": "ARE",
+  "tax_year": 2026,
+  "currency": "AED",
+  "reference_city": "Dubai",
+  "model_kind": "exact_rule",
+  "vat_standard_pct": "5.00",
+  "corporate_standard_pct": "9.00",
+  "dividend_withholding_pct": "0.00",
+  "capital_gains_pct": "0.00",
+  "crypto_tax_pct": "0.00",
+  "standard_deduction_local": "0",
+  "subnational_flat_pct": "0.00",
+  "income_brackets": [
+    {
+      "up_to_local": null,
+      "rate_pct": "0.00"
+    }
+  ],
+  "social_security": {
+    "employee_rate_pct": "0.00",
+    "employer_rate_pct": "0.00",
+    "annual_cap_local": null,
+    "expat_exempt": true
+  },
+  "source_url": "https://tax.gov.ae",
+  "effective_from": "2026-01-01",
+  "data_status": "actual"
+}

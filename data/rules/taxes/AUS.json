@@ -1,0 +1,45 @@
+{
+  "country_iso3": "AUS",
+  "tax_year": 2026,
+  "currency": "AUD",
+  "reference_city": "Sydney",
+  "model_kind": "exact_rule",
+  "vat_standard_pct": "10.00",
+  "corporate_standard_pct": "30.00",
+  "dividend_withholding_pct": "30.00",
+  "capital_gains_pct": "23.50",
+  "crypto_tax_pct": "23.50",
+  "standard_deduction_local": "0",
+  "subnational_flat_pct": "0.00",
+  "income_brackets": [
+    {
+      "up_to_local": "18200",
+      "rate_pct": "0.00"
+    },
+    {
+      "up_to_local": "45000",
+      "rate_pct": "16.00"
+    },
+    {
+      "up_to_local": "135000",
+      "rate_pct": "30.00"
+    },
+    {
+      "up_to_local": "190000",
+      "rate_pct": "37.00"
+    },
+    {
+      "up_to_local": null,
+      "rate_pct": "45.00"
+    }
+  ],
+  "social_security": {
+    "employee_rate_pct": "2.00",
+    "employer_rate_pct": "12.00",
+    "annual_cap_local": null,
+    "expat_exempt": false
+  },
+  "source_url": "https://www.ato.gov.au",
+  "effective_from": "2026-01-01",
+  "data_status": "actual"
+}

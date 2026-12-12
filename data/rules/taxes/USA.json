@@ -1,0 +1,53 @@
+{
+  "country_iso3": "USA",
+  "tax_year": 2026,
+  "currency": "USD",
+  "reference_city": "New York / Austin",
+  "model_kind": "exact_rule",
+  "vat_standard_pct": "0.00",
+  "corporate_standard_pct": "21.00",
+  "dividend_withholding_pct": "30.00",
+  "capital_gains_pct": "15.00",
+  "crypto_tax_pct": "20.00",
+  "standard_deduction_local": "15000",
+  "subnational_flat_pct": "5.00",
+  "income_brackets": [
+    {
+      "up_to_local": "11925",
+      "rate_pct": "10.00"
+    },
+    {
+      "up_to_local": "48475",
+      "rate_pct": "12.00"
+    },
+    {
+      "up_to_local": "103350",
+      "rate_pct": "22.00"
+    },
+    {
+      "up_to_local": "197300",
+      "rate_pct": "24.00"
+    },
+    {
+      "up_to_local": "250525",
+      "rate_pct": "32.00"
+    },
+    {
+      "up_to_local": "626350",
+      "rate_pct": "35.00"
+    },
+    {
+      "up_to_local": null,
+      "rate_pct": "37.00"
+    }
+  ],
+  "social_security": {
+    "employee_rate_pct": "7.65",
+    "employer_rate_pct": "7.65",
+    "annual_cap_local": "176100",
+    "expat_exempt": false
+  },
+  "source_url": "https://www.irs.gov",
+  "effective_from": "2026-01-01",
+  "data_status": "actual"
+}

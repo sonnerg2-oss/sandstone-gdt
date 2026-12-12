@@ -1,0 +1,29 @@
+{
+  "country_iso3": "UZB",
+  "tax_year": 2026,
+  "currency": "UZS",
+  "reference_city": "Tashkent",
+  "model_kind": "standard_bracket",
+  "vat_standard_pct": "12.00",
+  "corporate_standard_pct": "15.00",
+  "dividend_withholding_pct": "5.00",
+  "capital_gains_pct": "12.00",
+  "crypto_tax_pct": "0.00",
+  "standard_deduction_local": "0",
+  "subnational_flat_pct": "0.00",
+  "income_brackets": [
+    {
+      "up_to_local": null,
+      "rate_pct": "12.00"
+    }
+  ],
+  "social_security": {
+    "employee_rate_pct": "0.00",
+    "employer_rate_pct": "12.00",
+    "annual_cap_local": null,
+    "expat_exempt": false
+  },
+  "source_url": "https://soliq.uz",
+  "effective_from": "2026-01-01",
+  "data_status": "actual"
+}

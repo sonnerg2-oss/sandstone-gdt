@@ -1,0 +1,37 @@
+{
+  "country_iso3": "FIN",
+  "tax_year": 2026,
+  "currency": "EUR",
+  "reference_city": "Helsinki",
+  "model_kind": "standard_bracket",
+  "vat_standard_pct": "25.50",
+  "corporate_standard_pct": "20.00",
+  "dividend_withholding_pct": "25.50",
+  "capital_gains_pct": "34.00",
+  "crypto_tax_pct": "34.00",
+  "standard_deduction_local": "0",
+  "subnational_flat_pct": "0.00",
+  "income_brackets": [
+    {
+      "up_to_local": "16560",
+      "rate_pct": "12.64"
+    },
+    {
+      "up_to_local": "59800",
+      "rate_pct": "31.25"
+    },
+    {
+      "up_to_local": null,
+      "rate_pct": "44.00"
+    }
+  ],
+  "social_security": {
+    "employee_rate_pct": "8.50",
+    "employer_rate_pct": "20.00",
+    "annual_cap_local": null,
+    "expat_exempt": false
+  },
+  "source_url": "https://www.vero.fi",
+  "effective_from": "2026-01-01",
+  "data_status": "actual"
+}

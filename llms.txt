@@ -1,0 +1,10 @@
+# Sandstone — Global Macro & Tax Terminal (Top 100 · Complete v4)
+> Open-source, Rust + WebAssembly macroeconomic, public spending (COFOG), minimum wage, and progressive tax rules platform covering all Top 100 global economies (2019-2026).
+
+## Key Assets
+- `catalog/top100_manifest.json`: Canonical 100-country manifest (Tier 1/2/3, Turkish & English names, minimum wage, rent, COFOG budget split).
+- `data/rules/taxes/{ISO3}.json`: All 100 countries' tax rules (30 Tier-1 exact_rule + 70 Tier-2/3 standard_bracket).
+- `data/timeseries/macro_long_2019_2026.csv`: Normalized long-format 2019-2026 observations for all 100 countries (4,000 rows).
+- `data/fx/fx_rates_2026.json`: Reference USD FX rates covering 100% of Top 100 currencies.
+- `data/cache/terminal_cache.v1.json`: Single-fetch precompiled terminal bundle.
+- `crates/gdt-mcp`: Stdio JSON-RPC MCP server exposing `get_country_profile`, `simulate_personal_tax`, and `compare_countries_usd`.

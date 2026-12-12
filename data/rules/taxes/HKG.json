@@ -1,0 +1,37 @@
+{
+  "country_iso3": "HKG",
+  "tax_year": 2026,
+  "currency": "HKD",
+  "reference_city": "Hong Kong",
+  "model_kind": "standard_bracket",
+  "vat_standard_pct": "0.00",
+  "corporate_standard_pct": "16.50",
+  "dividend_withholding_pct": "0.00",
+  "capital_gains_pct": "0.00",
+  "crypto_tax_pct": "0.00",
+  "standard_deduction_local": "0",
+  "subnational_flat_pct": "0.00",
+  "income_brackets": [
+    {
+      "up_to_local": "140040",
+      "rate_pct": "2.00"
+    },
+    {
+      "up_to_local": "505700",
+      "rate_pct": "10.00"
+    },
+    {
+      "up_to_local": null,
+      "rate_pct": "17.00"
+    }
+  ],
+  "social_security": {
+    "employee_rate_pct": "5.00",
+    "employer_rate_pct": "5.00",
+    "annual_cap_local": null,
+    "expat_exempt": false
+  },
+  "source_url": "https://www.ird.gov.hk",
+  "effective_from": "2026-01-01",
+  "data_status": "actual"
+}

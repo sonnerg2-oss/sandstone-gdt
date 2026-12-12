@@ -1,0 +1,49 @@
+{
+  "country_iso3": "CHE",
+  "tax_year": 2026,
+  "currency": "CHF",
+  "reference_city": "Zurich",
+  "model_kind": "exact_rule",
+  "vat_standard_pct": "8.10",
+  "corporate_standard_pct": "14.60",
+  "dividend_withholding_pct": "35.00",
+  "capital_gains_pct": "0.00",
+  "crypto_tax_pct": "0.00",
+  "standard_deduction_local": "0",
+  "subnational_flat_pct": "8.50",
+  "income_brackets": [
+    {
+      "up_to_local": "17800",
+      "rate_pct": "0.00"
+    },
+    {
+      "up_to_local": "31600",
+      "rate_pct": "2.00"
+    },
+    {
+      "up_to_local": "55200",
+      "rate_pct": "6.00"
+    },
+    {
+      "up_to_local": "103600",
+      "rate_pct": "13.00"
+    },
+    {
+      "up_to_local": "176000",
+      "rate_pct": "22.00"
+    },
+    {
+      "up_to_local": null,
+      "rate_pct": "32.00"
+    }
+  ],
+  "social_security": {
+    "employee_rate_pct": "6.40",
+    "employer_rate_pct": "6.40",
+    "annual_cap_local": "148200",
+    "expat_exempt": false
+  },
+  "source_url": "https://www.estv.admin.ch",
+  "effective_from": "2026-01-01",
+  "data_status": "actual"
+}

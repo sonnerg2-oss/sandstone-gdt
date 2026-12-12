@@ -1,0 +1,39 @@
+{
+  "sources": [
+    {
+      "id": "worldbank_wdi",
+      "name": "World Bank Open Data (WDI)",
+      "url": "https://api.worldbank.org/v2",
+      "license": "CC BY 4.0",
+      "sync": "weekly"
+    },
+    {
+      "id": "imf_weo",
+      "name": "IMF World Economic Outlook",
+      "url": "https://www.imf.org/external/datamapper/api/v1",
+      "license": "Open Data",
+      "sync": "biannual"
+    },
+    {
+      "id": "oecd_sdmx",
+      "name": "OECD Data Explorer & Tax Database",
+      "url": "https://sdmx.oecd.org",
+      "license": "CC BY 4.0",
+      "sync": "quarterly"
+    },
+    {
+      "id": "ilostat",
+      "name": "ILOSTAT Labour Statistics",
+      "url": "https://ilostat.ilo.org",
+      "license": "CC BY 4.0",
+      "sync": "quarterly"
+    },
+    {
+      "id": "frankfurter_ecb",
+      "name": "Frankfurter FX (ECB Reference)",
+      "url": "https://api.frankfurter.app",
+      "license": "MIT",
+      "sync": "daily"
+    }
+  ]
+}

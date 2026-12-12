@@ -1,0 +1,53 @@
+{
+  "country_iso3": "ZAF",
+  "tax_year": 2026,
+  "currency": "ZAR",
+  "reference_city": "Johannesburg",
+  "model_kind": "exact_rule",
+  "vat_standard_pct": "15.00",
+  "corporate_standard_pct": "27.00",
+  "dividend_withholding_pct": "20.00",
+  "capital_gains_pct": "18.00",
+  "crypto_tax_pct": "18.00",
+  "standard_deduction_local": "0",
+  "subnational_flat_pct": "0.00",
+  "income_brackets": [
+    {
+      "up_to_local": "237100",
+      "rate_pct": "18.00"
+    },
+    {
+      "up_to_local": "370500",
+      "rate_pct": "26.00"
+    },
+    {
+      "up_to_local": "512800",
+      "rate_pct": "31.00"
+    },
+    {
+      "up_to_local": "673000",
+      "rate_pct": "36.00"
+    },
+    {
+      "up_to_local": "857900",
+      "rate_pct": "39.00"
+    },
+    {
+      "up_to_local": "1817000",
+      "rate_pct": "41.00"
+    },
+    {
+      "up_to_local": null,
+      "rate_pct": "45.00"
+    }
+  ],
+  "social_security": {
+    "employee_rate_pct": "1.00",
+    "employer_rate_pct": "2.00",
+    "annual_cap_local": "212544",
+    "expat_exempt": false
+  },
+  "source_url": "https://www.sars.gov.za",
+  "effective_from": "2026-01-01",
+  "data_status": "actual"
+}

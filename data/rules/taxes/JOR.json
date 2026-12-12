@@ -1,0 +1,37 @@
+{
+  "country_iso3": "JOR",
+  "tax_year": 2026,
+  "currency": "JOD",
+  "reference_city": "Amman",
+  "model_kind": "standard_bracket",
+  "vat_standard_pct": "16.00",
+  "corporate_standard_pct": "20.00",
+  "dividend_withholding_pct": "0.00",
+  "capital_gains_pct": "0.00",
+  "crypto_tax_pct": "0.00",
+  "standard_deduction_local": "0",
+  "subnational_flat_pct": "0.00",
+  "income_brackets": [
+    {
+      "up_to_local": "12780",
+      "rate_pct": "5.00"
+    },
+    {
+      "up_to_local": "46150",
+      "rate_pct": "15.00"
+    },
+    {
+      "up_to_local": null,
+      "rate_pct": "30.00"
+    }
+  ],
+  "social_security": {
+    "employee_rate_pct": "7.50",
+    "employer_rate_pct": "14.25",
+    "annual_cap_local": null,
+    "expat_exempt": false
+  },
+  "source_url": "https://www.istd.gov.jo",
+  "effective_from": "2026-01-01",
+  "data_status": "estimated"
+}

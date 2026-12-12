@@ -1,0 +1,45 @@
+{
+  "country_iso3": "DEU",
+  "tax_year": 2026,
+  "currency": "EUR",
+  "reference_city": "Berlin",
+  "model_kind": "exact_rule",
+  "vat_standard_pct": "19.00",
+  "corporate_standard_pct": "29.90",
+  "dividend_withholding_pct": "26.38",
+  "capital_gains_pct": "26.38",
+  "crypto_tax_pct": "0.00",
+  "standard_deduction_local": "1230",
+  "subnational_flat_pct": "0.00",
+  "income_brackets": [
+    {
+      "up_to_local": "12096",
+      "rate_pct": "0.00"
+    },
+    {
+      "up_to_local": "17443",
+      "rate_pct": "14.00"
+    },
+    {
+      "up_to_local": "68480",
+      "rate_pct": "30.00"
+    },
+    {
+      "up_to_local": "277825",
+      "rate_pct": "42.00"
+    },
+    {
+      "up_to_local": null,
+      "rate_pct": "45.00"
+    }
+  ],
+  "social_security": {
+    "employee_rate_pct": "20.50",
+    "employer_rate_pct": "20.50",
+    "annual_cap_local": "96600",
+    "expat_exempt": false
+  },
+  "source_url": "https://www.bundesfinanzministerium.de",
+  "effective_from": "2026-01-01",
+  "data_status": "actual"
+}

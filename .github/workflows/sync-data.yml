@@ -1,0 +1,21 @@
+name: Scheduled ETL — Sync 2019-2026 Top 100 Data & FX
+on:
+  schedule: [ { cron: '0 4 * * 1' } ]
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo run --release --bin gdt-etl -- --date-range 2019:2026
+      - run: cargo run --release --bin gdt-cache-builder
+      - run: cargo run --release --bin gdt-validator
+      - run: |
+          git config user.name "gdt-bot"
+          git config user.email "bot@sandstone-gdt.org"
+          git add data/timeseries/macro_long_2019_2026.csv data/fx/fx_rates_2026.json data/cache/terminal_cache.v1.json
+          git diff --staged --quiet || git commit -m "data: sync Top-100 2019-2026 macro, FX & cache"
+          git push

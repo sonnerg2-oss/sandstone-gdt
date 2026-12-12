@@ -1,0 +1,37 @@
+{
+  "country_iso3": "NLD",
+  "tax_year": 2026,
+  "currency": "EUR",
+  "reference_city": "Amsterdam",
+  "model_kind": "exact_rule",
+  "vat_standard_pct": "21.00",
+  "corporate_standard_pct": "25.80",
+  "dividend_withholding_pct": "15.00",
+  "capital_gains_pct": "36.00",
+  "crypto_tax_pct": "36.00",
+  "standard_deduction_local": "0",
+  "subnational_flat_pct": "0.00",
+  "income_brackets": [
+    {
+      "up_to_local": "38441",
+      "rate_pct": "35.82"
+    },
+    {
+      "up_to_local": "76817",
+      "rate_pct": "37.48"
+    },
+    {
+      "up_to_local": null,
+      "rate_pct": "49.50"
+    }
+  ],
+  "social_security": {
+    "employee_rate_pct": "27.65",
+    "employer_rate_pct": "21.00",
+    "annual_cap_local": "75864",
+    "expat_exempt": false
+  },
+  "source_url": "https://www.belastingdienst.nl",
+  "effective_from": "2026-01-01",
+  "data_status": "actual"
+}

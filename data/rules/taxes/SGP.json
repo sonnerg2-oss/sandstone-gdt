@@ -1,0 +1,57 @@
+{
+  "country_iso3": "SGP",
+  "tax_year": 2026,
+  "currency": "SGD",
+  "reference_city": "Singapore",
+  "model_kind": "exact_rule",
+  "vat_standard_pct": "9.00",
+  "corporate_standard_pct": "17.00",
+  "dividend_withholding_pct": "0.00",
+  "capital_gains_pct": "0.00",
+  "crypto_tax_pct": "0.00",
+  "standard_deduction_local": "0",
+  "subnational_flat_pct": "0.00",
+  "income_brackets": [
+    {
+      "up_to_local": "20000",
+      "rate_pct": "0.00"
+    },
+    {
+      "up_to_local": "30000",
+      "rate_pct": "2.00"
+    },
+    {
+      "up_to_local": "40000",
+      "rate_pct": "3.50"
+    },
+    {
+      "up_to_local": "80000",
+      "rate_pct": "7.00"
+    },
+    {
+      "up_to_local": "120000",
+      "rate_pct": "11.50"
+    },
+    {
+      "up_to_local": "160000",
+      "rate_pct": "15.00"
+    },
+    {
+      "up_to_local": "320000",
+      "rate_pct": "19.00"
+    },
+    {
+      "up_to_local": null,
+      "rate_pct": "24.00"
+    }
+  ],
+  "social_security": {
+    "employee_rate_pct": "20.00",
+    "employer_rate_pct": "17.00",
+    "annual_cap_local": "102000",
+    "expat_exempt": true
+  },
+  "source_url": "https://www.iras.gov.sg",
+  "effective_from": "2026-01-01",
+  "data_status": "actual"
+}

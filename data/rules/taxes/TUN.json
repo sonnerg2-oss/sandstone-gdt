@@ -1,0 +1,37 @@
+{
+  "country_iso3": "TUN",
+  "tax_year": 2026,
+  "currency": "TND",
+  "reference_city": "Tunis",
+  "model_kind": "standard_bracket",
+  "vat_standard_pct": "19.00",
+  "corporate_standard_pct": "15.00",
+  "dividend_withholding_pct": "10.00",
+  "capital_gains_pct": "10.00",
+  "crypto_tax_pct": "0.00",
+  "standard_deduction_local": "0",
+  "subnational_flat_pct": "0.00",
+  "income_brackets": [
+    {
+      "up_to_local": "56160",
+      "rate_pct": "0.00"
+    },
+    {
+      "up_to_local": "202800",
+      "rate_pct": "26.00"
+    },
+    {
+      "up_to_local": null,
+      "rate_pct": "35.00"
+    }
+  ],
+  "social_security": {
+    "employee_rate_pct": "9.18",
+    "employer_rate_pct": "16.57",
+    "annual_cap_local": null,
+    "expat_exempt": false
+  },
+  "source_url": "https://www.impots.finances.gov.tn",
+  "effective_from": "2026-01-01",
+  "data_status": "estimated"
+}

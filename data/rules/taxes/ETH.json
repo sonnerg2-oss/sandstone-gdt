@@ -1,0 +1,37 @@
+{
+  "country_iso3": "ETH",
+  "tax_year": 2026,
+  "currency": "ETB",
+  "reference_city": "Addis Ababa",
+  "model_kind": "standard_bracket",
+  "vat_standard_pct": "15.00",
+  "corporate_standard_pct": "30.00",
+  "dividend_withholding_pct": "10.00",
+  "capital_gains_pct": "15.00",
+  "crypto_tax_pct": "0.00",
+  "standard_deduction_local": "0",
+  "subnational_flat_pct": "0.00",
+  "income_brackets": [
+    {
+      "up_to_local": "2232000",
+      "rate_pct": "10.00"
+    },
+    {
+      "up_to_local": "8060000",
+      "rate_pct": "20.00"
+    },
+    {
+      "up_to_local": null,
+      "rate_pct": "35.00"
+    }
+  ],
+  "social_security": {
+    "employee_rate_pct": "7.00",
+    "employer_rate_pct": "11.00",
+    "annual_cap_local": null,
+    "expat_exempt": false
+  },
+  "source_url": "https://www.mor.gov.et",
+  "effective_from": "2026-01-01",
+  "data_status": "estimated"
+}

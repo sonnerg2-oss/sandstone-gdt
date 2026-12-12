@@ -1,0 +1,16 @@
+name: Vergi / Asgari Ücret Güncelleme Talebi
+description: Bir ülkenin vergi dilimi, KDV veya asgari ücret değişikliğini bildirin
+labels: ["data-update", "tax-rules"]
+body:
+  - type: input
+    id: iso3
+    attributes: { label: Ülke ISO3 Kodu, placeholder: "Örn: TUR, DEU, ARE" }
+    validations: { required: true }
+  - type: input
+    id: source_url
+    attributes: { label: Resmi Kaynak Bağlantısı (HTTPS), placeholder: "https://..." }
+    validations: { required: true }
+  - type: textarea
+    id: details
+    attributes: { label: Değişiklik Detayı, placeholder: "Eski oran -> Yeni oran ve yürürlük tarihi" }
+    validations: { required: true }

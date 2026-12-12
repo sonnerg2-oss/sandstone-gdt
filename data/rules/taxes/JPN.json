@@ -1,0 +1,53 @@
+{
+  "country_iso3": "JPN",
+  "tax_year": 2026,
+  "currency": "JPY",
+  "reference_city": "Tokyo",
+  "model_kind": "exact_rule",
+  "vat_standard_pct": "10.00",
+  "corporate_standard_pct": "30.62",
+  "dividend_withholding_pct": "20.42",
+  "capital_gains_pct": "20.32",
+  "crypto_tax_pct": "55.00",
+  "standard_deduction_local": "480000",
+  "subnational_flat_pct": "10.00",
+  "income_brackets": [
+    {
+      "up_to_local": "1950000",
+      "rate_pct": "5.00"
+    },
+    {
+      "up_to_local": "3300000",
+      "rate_pct": "10.00"
+    },
+    {
+      "up_to_local": "6950000",
+      "rate_pct": "20.00"
+    },
+    {
+      "up_to_local": "9000000",
+      "rate_pct": "23.00"
+    },
+    {
+      "up_to_local": "18000000",
+      "rate_pct": "33.00"
+    },
+    {
+      "up_to_local": "40000000",
+      "rate_pct": "40.00"
+    },
+    {
+      "up_to_local": null,
+      "rate_pct": "45.00"
+    }
+  ],
+  "social_security": {
+    "employee_rate_pct": "14.80",
+    "employer_rate_pct": "15.40",
+    "annual_cap_local": "15000000",
+    "expat_exempt": false
+  },
+  "source_url": "https://www.nta.go.jp",
+  "effective_from": "2026-01-01",
+  "data_status": "actual"
+}

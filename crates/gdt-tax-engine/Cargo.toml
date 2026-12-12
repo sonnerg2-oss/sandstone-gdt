@@ -1,0 +1,15 @@
+[package]
+name = "gdt-tax-engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+gdt-schema = { path = "../gdt-schema" }
+rust_decimal.workspace = true
+rust_decimal_macros.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

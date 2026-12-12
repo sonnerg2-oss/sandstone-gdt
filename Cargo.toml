@@ -1,0 +1,42 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/gdt-schema",
+    "crates/gdt-tax-engine",
+    "crates/gdt-wasm",
+    "crates/gdt-etl",
+    "crates/gdt-cache-builder",
+    "crates/gdt-validator",
+    "crates/gdt-mcp",
+]
+
+[workspace.package]
+version = "0.3.0"
+edition = "2021"
+license = "MIT"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[workspace.dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+schemars = { version = "0.8", features = ["chrono", "rust_decimal"] }
+rust_decimal = { version = "1.36", features = ["serde-with-str"] }
+rust_decimal_macros = "1.36"
+chrono = { version = "0.4", default-features = false, features = ["serde", "std"] }
+thiserror = "2.0"
+anyhow = "1.0"
+tokio = { version = "1.40", features = ["macros", "rt-multi-thread", "time", "sync"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+clap = { version = "4.5", features = ["derive"] }
+csv = "1.3"
+wasm-bindgen = "0.2"
+console_error_panic_hook = "0.1"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

@@ -1,0 +1,57 @@
+{
+  "country_iso3": "PRT",
+  "tax_year": 2026,
+  "currency": "EUR",
+  "reference_city": "Lisbon",
+  "model_kind": "exact_rule",
+  "vat_standard_pct": "23.00",
+  "corporate_standard_pct": "20.00",
+  "dividend_withholding_pct": "28.00",
+  "capital_gains_pct": "28.00",
+  "crypto_tax_pct": "0.00",
+  "standard_deduction_local": "4104",
+  "subnational_flat_pct": "0.00",
+  "income_brackets": [
+    {
+      "up_to_local": "8059",
+      "rate_pct": "13.00"
+    },
+    {
+      "up_to_local": "12160",
+      "rate_pct": "16.50"
+    },
+    {
+      "up_to_local": "17233",
+      "rate_pct": "22.00"
+    },
+    {
+      "up_to_local": "22306",
+      "rate_pct": "25.00"
+    },
+    {
+      "up_to_local": "28400",
+      "rate_pct": "32.00"
+    },
+    {
+      "up_to_local": "41629",
+      "rate_pct": "35.50"
+    },
+    {
+      "up_to_local": "83696",
+      "rate_pct": "45.00"
+    },
+    {
+      "up_to_local": null,
+      "rate_pct": "48.00"
+    }
+  ],
+  "social_security": {
+    "employee_rate_pct": "11.00",
+    "employer_rate_pct": "23.75",
+    "annual_cap_local": null,
+    "expat_exempt": false
+  },
+  "source_url": "https://www.portaldasfinancas.gov.pt",
+  "effective_from": "2026-01-01",
+  "data_status": "actual"
+}

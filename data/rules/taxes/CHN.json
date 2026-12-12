@@ -1,0 +1,53 @@
+{
+  "country_iso3": "CHN",
+  "tax_year": 2026,
+  "currency": "CNY",
+  "reference_city": "Shanghai",
+  "model_kind": "exact_rule",
+  "vat_standard_pct": "13.00",
+  "corporate_standard_pct": "25.00",
+  "dividend_withholding_pct": "10.00",
+  "capital_gains_pct": "20.00",
+  "crypto_tax_pct": "20.00",
+  "standard_deduction_local": "60000",
+  "subnational_flat_pct": "0.00",
+  "income_brackets": [
+    {
+      "up_to_local": "36000",
+      "rate_pct": "3.00"
+    },
+    {
+      "up_to_local": "144000",
+      "rate_pct": "10.00"
+    },
+    {
+      "up_to_local": "300000",
+      "rate_pct": "20.00"
+    },
+    {
+      "up_to_local": "420000",
+      "rate_pct": "25.00"
+    },
+    {
+      "up_to_local": "660000",
+      "rate_pct": "30.00"
+    },
+    {
+      "up_to_local": "960000",
+      "rate_pct": "35.00"
+    },
+    {
+      "up_to_local": null,
+      "rate_pct": "45.00"
+    }
+  ],
+  "social_security": {
+    "employee_rate_pct": "10.50",
+    "employer_rate_pct": "28.00",
+    "annual_cap_local": "440000",
+    "expat_exempt": false
+  },
+  "source_url": "https://www.chinatax.gov.cn",
+  "effective_from": "2026-01-01",
+  "data_status": "actual"
+}

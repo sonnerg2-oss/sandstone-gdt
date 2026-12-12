@@ -1,0 +1,56 @@
+name: Deploy Sandstone Terminal (Rust/WASM) to GitHub Pages
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build_and_deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Setup Rust stable + wasm32 target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+      - name: Install wasm-pack
+        uses: jetli/wasm-pack-action@v0.4.0
+      - name: Build Rust WASM tax engine (release)
+        run: wasm-pack build crates/gdt-wasm --release --target web --out-dir ../../web/pkg
+      - name: Rebuild terminal_cache.v1.json
+        run: cargo run --release --bin gdt-cache-builder
+      - name: Assemble GitHub Pages static artifact
+        run: |
+          mkdir -p _site
+          cp -r web/* _site/
+          rm -f _site/pkg/.gitignore
+          cp -r catalog _site/
+          cp -r data _site/
+          cp -r schemas _site/
+          cp llms.txt _site/
+          touch _site/.nojekyll
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

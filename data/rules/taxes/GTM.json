@@ -1,0 +1,37 @@
+{
+  "country_iso3": "GTM",
+  "tax_year": 2026,
+  "currency": "GTQ",
+  "reference_city": "Guatemala City",
+  "model_kind": "standard_bracket",
+  "vat_standard_pct": "12.00",
+  "corporate_standard_pct": "25.00",
+  "dividend_withholding_pct": "5.00",
+  "capital_gains_pct": "10.00",
+  "crypto_tax_pct": "10.00",
+  "standard_deduction_local": "0",
+  "subnational_flat_pct": "0.00",
+  "income_brackets": [
+    {
+      "up_to_local": "138960",
+      "rate_pct": "5.00"
+    },
+    {
+      "up_to_local": "501800",
+      "rate_pct": "5.00"
+    },
+    {
+      "up_to_local": null,
+      "rate_pct": "7.00"
+    }
+  ],
+  "social_security": {
+    "employee_rate_pct": "4.83",
+    "employer_rate_pct": "12.67",
+    "annual_cap_local": null,
+    "expat_exempt": false
+  },
+  "source_url": "https://portal.sat.gob.gt",
+  "effective_from": "2026-01-01",
+  "data_status": "actual"
+}

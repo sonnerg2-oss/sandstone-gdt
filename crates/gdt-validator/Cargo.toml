@@ -1,0 +1,14 @@
+[package]
+name = "gdt-validator"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+gdt-schema = { path = "../gdt-schema", features = ["schema"] }
+anyhow.workspace = true
+serde_json.workspace = true
+rust_decimal.workspace = true
+rust_decimal_macros.workspace = true
+csv.workspace = true
+schemars.workspace = true

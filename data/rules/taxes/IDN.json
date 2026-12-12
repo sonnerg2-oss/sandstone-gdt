@@ -1,0 +1,45 @@
+{
+  "country_iso3": "IDN",
+  "tax_year": 2026,
+  "currency": "IDR",
+  "reference_city": "Jakarta",
+  "model_kind": "exact_rule",
+  "vat_standard_pct": "12.00",
+  "corporate_standard_pct": "22.00",
+  "dividend_withholding_pct": "10.00",
+  "capital_gains_pct": "0.10",
+  "crypto_tax_pct": "0.10",
+  "standard_deduction_local": "54000000",
+  "subnational_flat_pct": "0.00",
+  "income_brackets": [
+    {
+      "up_to_local": "60000000",
+      "rate_pct": "5.00"
+    },
+    {
+      "up_to_local": "250000000",
+      "rate_pct": "15.00"
+    },
+    {
+      "up_to_local": "500000000",
+      "rate_pct": "25.00"
+    },
+    {
+      "up_to_local": "5000000000",
+      "rate_pct": "30.00"
+    },
+    {
+      "up_to_local": null,
+      "rate_pct": "35.00"
+    }
+  ],
+  "social_security": {
+    "employee_rate_pct": "4.00",
+    "employer_rate_pct": "10.24",
+    "annual_cap_local": null,
+    "expat_exempt": false
+  },
+  "source_url": "https://www.pajak.go.id",
+  "effective_from": "2026-01-01",
+  "data_status": "actual"
+}

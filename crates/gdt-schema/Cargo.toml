@@ -1,0 +1,16 @@
+[package]
+name = "gdt-schema"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = []
+schema = ["dep:schemars"]
+
+[dependencies]
+serde.workspace = true
+rust_decimal.workspace = true
+chrono.workspace = true
+thiserror.workspace = true
+schemars = { workspace = true, optional = true }

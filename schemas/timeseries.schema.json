@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TimeseriesObservation",
+  "type": "object",
+  "required": [
+    "country_iso3",
+    "period",
+    "frequency",
+    "indicator_id",
+    "value",
+    "unit",
+    "data_status",
+    "source"
+  ],
+  "properties": {
+    "country_iso3": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "period": {
+      "type": "string"
+    },
+    "frequency": {
+      "type": "string",
+      "enum": [
+        "annual",
+        "quarterly",
+        "monthly",
+        "daily"
+      ]
+    },
+    "indicator_id": {
+      "type": "string"
+    },
+    "value": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "unit": {
+      "type": "string"
+    },
+    "data_status": {
+      "type": "string",
+      "enum": [
+        "actual",
+        "preliminary",
+        "forecast",
+        "estimated"
+      ]
+    },
+    "source": {
+      "type": "string"
+    }
+  }
+}

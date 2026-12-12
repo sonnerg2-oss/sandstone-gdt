@@ -1,0 +1,61 @@
+{
+  "description": "Çifte Vergilendirmeyi Önleme Anlaşmaları (DTA) İkili Ağı",
+  "treaties": [
+    {
+      "source_iso3": "TUR",
+      "target_iso3": "DEU",
+      "relation_type": "dta_tax_treaty",
+      "effective_year": 2011,
+      "dividend_withholding_cap_pct": 15.0
+    },
+    {
+      "source_iso3": "TUR",
+      "target_iso3": "USA",
+      "relation_type": "dta_tax_treaty",
+      "effective_year": 1998,
+      "dividend_withholding_cap_pct": 15.0
+    },
+    {
+      "source_iso3": "TUR",
+      "target_iso3": "ARE",
+      "relation_type": "dta_tax_treaty",
+      "effective_year": 1995,
+      "dividend_withholding_cap_pct": 10.0
+    },
+    {
+      "source_iso3": "TUR",
+      "target_iso3": "GBR",
+      "relation_type": "dta_tax_treaty",
+      "effective_year": 1988,
+      "dividend_withholding_cap_pct": 15.0
+    },
+    {
+      "source_iso3": "TUR",
+      "target_iso3": "NLD",
+      "relation_type": "dta_tax_treaty",
+      "effective_year": 1988,
+      "dividend_withholding_cap_pct": 15.0
+    },
+    {
+      "source_iso3": "DEU",
+      "target_iso3": "USA",
+      "relation_type": "dta_tax_treaty",
+      "effective_year": 1991,
+      "dividend_withholding_cap_pct": 15.0
+    },
+    {
+      "source_iso3": "SGP",
+      "target_iso3": "GBR",
+      "relation_type": "dta_tax_treaty",
+      "effective_year": 1997,
+      "dividend_withholding_cap_pct": 0.0
+    },
+    {
+      "source_iso3": "IRL",
+      "target_iso3": "USA",
+      "relation_type": "dta_tax_treaty",
+      "effective_year": 1998,
+      "dividend_withholding_cap_pct": 15.0
+    }
+  ]
+}

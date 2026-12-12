@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BilateralRelation",
+  "type": "object",
+  "required": [
+    "source_iso3",
+    "target_iso3",
+    "relation_type",
+    "effective_year"
+  ],
+  "properties": {
+    "source_iso3": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "target_iso3": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "relation_type": {
+      "type": "string",
+      "enum": [
+        "dta_tax_treaty",
+        "bilateral_trade",
+        "migration_corridor"
+      ]
+    },
+    "effective_year": {
+      "type": "integer"
+    },
+    "dividend_withholding_cap_pct": {
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  }
+}

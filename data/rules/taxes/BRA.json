@@ -1,0 +1,45 @@
+{
+  "country_iso3": "BRA",
+  "tax_year": 2026,
+  "currency": "BRL",
+  "reference_city": "Sao Paulo",
+  "model_kind": "exact_rule",
+  "vat_standard_pct": "17.00",
+  "corporate_standard_pct": "34.00",
+  "dividend_withholding_pct": "0.00",
+  "capital_gains_pct": "15.00",
+  "crypto_tax_pct": "15.00",
+  "standard_deduction_local": "0",
+  "subnational_flat_pct": "0.00",
+  "income_brackets": [
+    {
+      "up_to_local": "27110",
+      "rate_pct": "0.00"
+    },
+    {
+      "up_to_local": "33920",
+      "rate_pct": "7.50"
+    },
+    {
+      "up_to_local": "45012",
+      "rate_pct": "15.00"
+    },
+    {
+      "up_to_local": "55976",
+      "rate_pct": "22.50"
+    },
+    {
+      "up_to_local": null,
+      "rate_pct": "27.50"
+    }
+  ],
+  "social_security": {
+    "employee_rate_pct": "11.00",
+    "employer_rate_pct": "28.80",
+    "annual_cap_local": "93432",
+    "expat_exempt": false
+  },
+  "source_url": "https://www.gov.br/receitafederal",
+  "effective_from": "2026-01-01",
+  "data_status": "actual"
+}

@@ -1,0 +1,13 @@
+[package]
+name = "gdt-mcp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+gdt-schema = { path = "../gdt-schema" }
+gdt-tax-engine = { path = "../gdt-tax-engine" }
+anyhow.workspace = true
+serde_json.workspace = true
+rust_decimal.workspace = true
+rust_decimal_macros.workspace = true

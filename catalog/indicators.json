@@ -1,0 +1,91 @@
+{
+  "catalog_version": "3.0.0",
+  "baseline_year": 2019,
+  "indicators": [
+    {
+      "indicator_id": "macro.gdp_nominal_usd",
+      "domain": "macro",
+      "data_layer": "timeseries",
+      "value_type": "decimal",
+      "unit": "USD_nominal",
+      "frequency": "annual",
+      "primary_source": {
+        "provider": "World Bank",
+        "code": "NY.GDP.MKTP.CD"
+      },
+      "fallback_source": {
+        "provider": "IMF_WEO",
+        "code": "NGDPD"
+      },
+      "storage_path": "data/timeseries/macro_long_2019_2026.csv"
+    },
+    {
+      "indicator_id": "macro.gdp_real_growth_pct",
+      "domain": "macro",
+      "data_layer": "timeseries",
+      "value_type": "percentage",
+      "unit": "pct_yoy",
+      "frequency": "annual",
+      "primary_source": {
+        "provider": "World Bank",
+        "code": "NY.GDP.MKTP.KD.ZG"
+      },
+      "fallback_source": {
+        "provider": "IMF_WEO",
+        "code": "NGDP_RPCH"
+      },
+      "storage_path": "data/timeseries/macro_long_2019_2026.csv"
+    },
+    {
+      "indicator_id": "macro.inflation_cpi_pct",
+      "domain": "macro",
+      "data_layer": "timeseries",
+      "value_type": "percentage",
+      "unit": "pct_yoy",
+      "frequency": "annual",
+      "primary_source": {
+        "provider": "World Bank",
+        "code": "FP.CPI.TOTL.ZG"
+      },
+      "fallback_source": {
+        "provider": "IMF_WEO",
+        "code": "PCPIPCH"
+      },
+      "storage_path": "data/timeseries/macro_long_2019_2026.csv"
+    },
+    {
+      "indicator_id": "fiscal.gov_spending_pct_gdp",
+      "domain": "fiscal",
+      "data_layer": "timeseries",
+      "value_type": "percentage",
+      "unit": "pct_GDP",
+      "frequency": "annual",
+      "primary_source": {
+        "provider": "World Bank",
+        "code": "GC.XPN.TOTL.GD.ZS"
+      },
+      "fallback_source": {
+        "provider": "IMF_WEO",
+        "code": "GGX_NGDP"
+      },
+      "storage_path": "data/timeseries/macro_long_2019_2026.csv"
+    },
+    {
+      "indicator_id": "labor.unemployment_pct",
+      "domain": "labor",
+      "data_layer": "timeseries",
+      "value_type": "percentage",
+      "unit": "pct_labor_force",
+      "frequency": "annual",
+      "primary_source": {
+        "provider": "World Bank",
+        "code": "SL.UEM.TOTL.ZS"
+      },
+      "fallback_source": {
+        "provider": "ILOSTAT",
+        "code": "UNE_2EAP_SEX_AGE_RT_A"
+      },
+      "storage_path": "data/timeseries/macro_long_2019_2026.csv"
+    }
+  ]
+}

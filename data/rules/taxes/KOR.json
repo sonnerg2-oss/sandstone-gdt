@@ -1,0 +1,53 @@
+{
+  "country_iso3": "KOR",
+  "tax_year": 2026,
+  "currency": "KRW",
+  "reference_city": "Seoul",
+  "model_kind": "exact_rule",
+  "vat_standard_pct": "10.00",
+  "corporate_standard_pct": "24.00",
+  "dividend_withholding_pct": "15.40",
+  "capital_gains_pct": "22.00",
+  "crypto_tax_pct": "0.00",
+  "standard_deduction_local": "1500000",
+  "subnational_flat_pct": "0.00",
+  "income_brackets": [
+    {
+      "up_to_local": "14000000",
+      "rate_pct": "6.00"
+    },
+    {
+      "up_to_local": "50000000",
+      "rate_pct": "15.00"
+    },
+    {
+      "up_to_local": "88000000",
+      "rate_pct": "24.00"
+    },
+    {
+      "up_to_local": "150000000",
+      "rate_pct": "35.00"
+    },
+    {
+      "up_to_local": "300000000",
+      "rate_pct": "38.00"
+    },
+    {
+      "up_to_local": "500000000",
+      "rate_pct": "40.00"
+    },
+    {
+      "up_to_local": null,
+      "rate_pct": "45.00"
+    }
+  ],
+  "social_security": {
+    "employee_rate_pct": "9.40",
+    "employer_rate_pct": "10.70",
+    "annual_cap_local": "74000000",
+    "expat_exempt": false
+  },
+  "source_url": "https://www.nts.go.kr",
+  "effective_from": "2026-01-01",
+  "data_status": "actual"
+}

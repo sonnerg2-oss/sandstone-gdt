@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TaxProfile",
+  "type": "object",
+  "required": [
+    "country_iso3",
+    "tax_year",
+    "currency",
+    "reference_city",
+    "model_kind",
+    "vat_standard_pct",
+    "corporate_standard_pct",
+    "dividend_withholding_pct",
+    "capital_gains_pct",
+    "crypto_tax_pct",
+    "standard_deduction_local",
+    "subnational_flat_pct",
+    "income_brackets",
+    "social_security",
+    "source_url",
+    "effective_from",
+    "data_status"
+  ],
+  "properties": {
+    "country_iso3": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "tax_year": {
+      "type": "integer",
+      "minimum": 2019,
+      "maximum": 2035
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "reference_city": {
+      "type": "string"
+    },
+    "model_kind": {
+      "type": "string",
+      "enum": [
+        "exact_rule",
+        "standard_bracket"
+      ]
+    },
+    "vat_standard_pct": {
+      "type": "string"
+    },
+    "corporate_standard_pct": {
+      "type": "string"
+    },
+    "dividend_withholding_pct": {
+      "type": "string"
+    },
+    "capital_gains_pct": {
+      "type": "string"
+    },
+    "crypto_tax_pct": {
+      "type": "string"
+    },
+    "standard_deduction_local": {
+      "type": "string"
+    },
+    "subnational_flat_pct": {
+      "type": "string"
+    },
+    "income_brackets": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "up_to_local",
+          "rate_pct"
+        ],
+        "properties": {
+          "up_to_local": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rate_pct": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "social_security": {
+      "type": "object",
+      "required": [
+        "employee_rate_pct",
+        "employer_rate_pct",
+        "annual_cap_local",
+        "expat_exempt"
+      ],
+      "properties": {
+        "employee_rate_pct": {
+          "type": "string"
+        },
+        "employer_rate_pct": {
+          "type": "string"
+        },
+        "annual_cap_local": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expat_exempt": {
+          "type": "boolean"
+        }
+      }
+    },
+    "source_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://"
+    },
+    "effective_from": {
+      "type": "string",
+      "format": "date"
+    },
+    "data_status": {
+      "type": "string",
+      "enum": [
+        "actual",
+        "preliminary",
+        "forecast",
+        "estimated"
+      ]
+    }
+  }
+}

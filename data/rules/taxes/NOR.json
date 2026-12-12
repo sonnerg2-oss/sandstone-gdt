@@ -1,0 +1,45 @@
+{
+  "country_iso3": "NOR",
+  "tax_year": 2026,
+  "currency": "NOK",
+  "reference_city": "Oslo",
+  "model_kind": "exact_rule",
+  "vat_standard_pct": "25.00",
+  "corporate_standard_pct": "22.00",
+  "dividend_withholding_pct": "25.00",
+  "capital_gains_pct": "37.84",
+  "crypto_tax_pct": "22.00",
+  "standard_deduction_local": "0",
+  "subnational_flat_pct": "0.00",
+  "income_brackets": [
+    {
+      "up_to_local": "217400",
+      "rate_pct": "22.00"
+    },
+    {
+      "up_to_local": "306050",
+      "rate_pct": "23.70"
+    },
+    {
+      "up_to_local": "697150",
+      "rate_pct": "26.00"
+    },
+    {
+      "up_to_local": "942400",
+      "rate_pct": "35.70"
+    },
+    {
+      "up_to_local": null,
+      "rate_pct": "39.70"
+    }
+  ],
+  "social_security": {
+    "employee_rate_pct": "7.70",
+    "employer_rate_pct": "14.10",
+    "annual_cap_local": null,
+    "expat_exempt": false
+  },
+  "source_url": "https://www.skatteetaten.no",
+  "effective_from": "2026-01-01",
+  "data_status": "actual"
+}

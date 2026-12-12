@@ -1,0 +1,11 @@
+[package]
+name = "gdt-cache-builder"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+gdt-schema = { path = "../gdt-schema" }
+anyhow.workspace = true
+serde_json.workspace = true
+csv.workspace = true

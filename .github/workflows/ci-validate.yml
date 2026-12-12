@@ -1,0 +1,31 @@
+name: CI — Rust Quality, WASM, MCP & 100-Country Data Gate
+
+on:
+  pull_request:
+    branches: [ main ]
+  push:
+    branches: [ main ]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - name: Check formatting (advisory on initial push)
+        continue-on-error: true
+        run: cargo fmt --all -- --check
+      - name: Run Clippy lints
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Run 300-vector tax regression & workspace tests
+        run: cargo test --workspace
+      - name: Validate all 100 countries across 7 data layers
+        run: cargo run --bin gdt-validator
+      - name: Verify terminal cache build
+        run: cargo run --bin gdt-cache-builder
+      - name: Verify WASM target compilation
+        run: cargo check -p gdt-wasm --target wasm32-unknown-unknown

@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PolicyEvent",
+  "type": "object",
+  "required": [
+    "event_id",
+    "country_iso3",
+    "effective_date",
+    "category",
+    "title",
+    "delta_summary",
+    "source_url"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string"
+    },
+    "country_iso3": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "effective_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "income_tax",
+        "corporate_tax",
+        "vat",
+        "min_wage",
+        "central_bank",
+        "crypto",
+        "pandemic"
+      ]
+    },
+    "title": {
+      "type": "string"
+    },
+    "delta_summary": {
+      "type": "string"
+    },
+    "source_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://"
+    }
+  }
+}

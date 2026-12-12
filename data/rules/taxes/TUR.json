@@ -1,0 +1,45 @@
+{
+  "country_iso3": "TUR",
+  "tax_year": 2026,
+  "currency": "TRY",
+  "reference_city": "Istanbul",
+  "model_kind": "exact_rule",
+  "vat_standard_pct": "20.00",
+  "corporate_standard_pct": "25.00",
+  "dividend_withholding_pct": "15.00",
+  "capital_gains_pct": "0.00",
+  "crypto_tax_pct": "0.00",
+  "standard_deduction_local": "0",
+  "subnational_flat_pct": "0.00",
+  "income_brackets": [
+    {
+      "up_to_local": "158000",
+      "rate_pct": "15.00"
+    },
+    {
+      "up_to_local": "330000",
+      "rate_pct": "20.00"
+    },
+    {
+      "up_to_local": "800000",
+      "rate_pct": "27.00"
+    },
+    {
+      "up_to_local": "4300000",
+      "rate_pct": "35.00"
+    },
+    {
+      "up_to_local": null,
+      "rate_pct": "40.00"
+    }
+  ],
+  "social_security": {
+    "employee_rate_pct": "15.00",
+    "employer_rate_pct": "22.50",
+    "annual_cap_local": "2400000",
+    "expat_exempt": false
+  },
+  "source_url": "https://www.gib.gov.tr",
+  "effective_from": "2026-01-01",
+  "data_status": "actual"
+}

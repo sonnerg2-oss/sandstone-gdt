@@ -1,0 +1,49 @@
+{
+  "country_iso3": "ESP",
+  "tax_year": 2026,
+  "currency": "EUR",
+  "reference_city": "Madrid",
+  "model_kind": "exact_rule",
+  "vat_standard_pct": "21.00",
+  "corporate_standard_pct": "25.00",
+  "dividend_withholding_pct": "19.00",
+  "capital_gains_pct": "28.00",
+  "crypto_tax_pct": "28.00",
+  "standard_deduction_local": "5550",
+  "subnational_flat_pct": "0.00",
+  "income_brackets": [
+    {
+      "up_to_local": "12450",
+      "rate_pct": "19.00"
+    },
+    {
+      "up_to_local": "20200",
+      "rate_pct": "24.00"
+    },
+    {
+      "up_to_local": "35200",
+      "rate_pct": "30.00"
+    },
+    {
+      "up_to_local": "60000",
+      "rate_pct": "37.00"
+    },
+    {
+      "up_to_local": "300000",
+      "rate_pct": "45.00"
+    },
+    {
+      "up_to_local": null,
+      "rate_pct": "47.00"
+    }
+  ],
+  "social_security": {
+    "employee_rate_pct": "6.47",
+    "employer_rate_pct": "30.57",
+    "annual_cap_local": "58914",
+    "expat_exempt": false
+  },
+  "source_url": "https://sede.agenciatributaria.gob.es",
+  "effective_from": "2026-01-01",
+  "data_status": "actual"
+}

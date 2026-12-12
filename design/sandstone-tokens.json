@@ -1,0 +1,97 @@
+{
+  "$schema": "https://design-tokens.github.io/community-group/format/",
+  "brand": "Sandstone — Dünya Ekonomi & Vergi Rehberi",
+  "color": {
+    "surface": {
+      "canvas": {
+        "value": "#F6F3EC"
+      },
+      "card": {
+        "value": "#FCFBF8"
+      },
+      "subtle": {
+        "value": "#EFEAE0"
+      },
+      "inset": {
+        "value": "#F3EFE6"
+      }
+    },
+    "border": {
+      "hairline": {
+        "value": "#E4DDD0"
+      },
+      "strong": {
+        "value": "#CFC5B4"
+      }
+    },
+    "ink": {
+      "primary": {
+        "value": "#1F1D1A"
+      },
+      "secondary": {
+        "value": "#5C564C"
+      },
+      "tertiary": {
+        "value": "#8A8275"
+      }
+    },
+    "accent": {
+      "bronze": {
+        "value": "#9A7B56"
+      },
+      "bronzeDark": {
+        "value": "#755B3E"
+      },
+      "bronzeLight": {
+        "value": "#D8C7AF"
+      },
+      "bronzeSoft": {
+        "value": "#E7DCCB"
+      },
+      "sage": {
+        "value": "#4E6E58"
+      },
+      "sageSoft": {
+        "value": "#E4ECE6"
+      },
+      "slate": {
+        "value": "#4A6572"
+      },
+      "terracotta": {
+        "value": "#A85545"
+      },
+      "terracottaSoft": {
+        "value": "#F3E5E2"
+      }
+    }
+  },
+  "typography": {
+    "fontFamily": {
+      "sans": {
+        "value": "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+      },
+      "mono": {
+        "value": "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace"
+      }
+    },
+    "tabularNums": {
+      "value": "tabular-nums lining-nums"
+    }
+  },
+  "radius": {
+    "card": {
+      "value": "12px"
+    },
+    "control": {
+      "value": "8px"
+    },
+    "pill": {
+      "value": "999px"
+    }
+  },
+  "shadow": {
+    "card": {
+      "value": "0 1px 2px rgba(31, 29, 26, 0.04)"
+    }
+  }
+}

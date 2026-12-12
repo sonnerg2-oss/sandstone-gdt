@@ -1,0 +1,37 @@
+{
+  "country_iso3": "DZA",
+  "tax_year": 2026,
+  "currency": "DZD",
+  "reference_city": "Algiers",
+  "model_kind": "standard_bracket",
+  "vat_standard_pct": "19.00",
+  "corporate_standard_pct": "26.00",
+  "dividend_withholding_pct": "15.00",
+  "capital_gains_pct": "15.00",
+  "crypto_tax_pct": "0.00",
+  "standard_deduction_local": "0",
+  "subnational_flat_pct": "0.00",
+  "income_brackets": [
+    {
+      "up_to_local": "2412000",
+      "rate_pct": "0.00"
+    },
+    {
+      "up_to_local": "8710000",
+      "rate_pct": "23.00"
+    },
+    {
+      "up_to_local": null,
+      "rate_pct": "35.00"
+    }
+  ],
+  "social_security": {
+    "employee_rate_pct": "9.00",
+    "employer_rate_pct": "26.00",
+    "annual_cap_local": null,
+    "expat_exempt": false
+  },
+  "source_url": "https://www.mfdgi.gov.dz",
+  "effective_from": "2026-01-01",
+  "data_status": "actual"
+}

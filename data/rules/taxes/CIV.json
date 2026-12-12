@@ -1,0 +1,37 @@
+{
+  "country_iso3": "CIV",
+  "tax_year": 2026,
+  "currency": "XOF",
+  "reference_city": "Abidjan",
+  "model_kind": "standard_bracket",
+  "vat_standard_pct": "18.00",
+  "corporate_standard_pct": "25.00",
+  "dividend_withholding_pct": "15.00",
+  "capital_gains_pct": "15.00",
+  "crypto_tax_pct": "0.00",
+  "standard_deduction_local": "0",
+  "subnational_flat_pct": "0.00",
+  "income_brackets": [
+    {
+      "up_to_local": "10872000",
+      "rate_pct": "0.00"
+    },
+    {
+      "up_to_local": "39260000",
+      "rate_pct": "20.00"
+    },
+    {
+      "up_to_local": null,
+      "rate_pct": "36.00"
+    }
+  ],
+  "social_security": {
+    "employee_rate_pct": "6.30",
+    "employer_rate_pct": "15.45",
+    "annual_cap_local": null,
+    "expat_exempt": false
+  },
+  "source_url": "https://www.dgi.gouv.ci",
+  "effective_from": "2026-01-01",
+  "data_status": "estimated"
+}

@@ -1,0 +1,33 @@
+{
+  "country_iso3": "IRL",
+  "tax_year": 2026,
+  "currency": "EUR",
+  "reference_city": "Dublin",
+  "model_kind": "exact_rule",
+  "vat_standard_pct": "23.00",
+  "corporate_standard_pct": "12.50",
+  "dividend_withholding_pct": "25.00",
+  "capital_gains_pct": "33.00",
+  "crypto_tax_pct": "33.00",
+  "standard_deduction_local": "0",
+  "subnational_flat_pct": "0.00",
+  "income_brackets": [
+    {
+      "up_to_local": "44000",
+      "rate_pct": "20.00"
+    },
+    {
+      "up_to_local": null,
+      "rate_pct": "40.00"
+    }
+  ],
+  "social_security": {
+    "employee_rate_pct": "4.10",
+    "employer_rate_pct": "11.15",
+    "annual_cap_local": null,
+    "expat_exempt": false
+  },
+  "source_url": "https://www.revenue.ie",
+  "effective_from": "2026-01-01",
+  "data_status": "actual"
+}
