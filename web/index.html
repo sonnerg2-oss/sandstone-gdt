@@ -1271,6 +1271,26 @@ LIMIT 25;`
             }
           }
         }));
+        // Live Eurostat Maastricht General Government Debt fallback for EU/EFTA/candidate countries
+        try {
+          const euCode = c.iso2 === 'GR' ? 'EL' : (c.iso2 === 'GB' ? 'UK' : c.iso2);
+          const euUrl = `https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/gov_10dd_edpt1?format=JSON&lang=EN&unit=PC_GDP&sector=S13&na_item=GD&geo=${euCode}&sinceTimePeriod=2019`;
+          const er = await fetch(euUrl);
+          if (er.ok) {
+            const ej = await er.json();
+            const tIdx = ej?.dimension?.time?.category?.index || {};
+            const eVals = ej?.value || {};
+            if (!Array.isArray(ms.gov_debt_gdp)) ms.gov_debt_gdp = Array(8).fill(null);
+            for (const [yrStr, pos] of Object.entries(tIdx)) {
+              const yr = Number(yrStr);
+              const val = eVals[String(pos)];
+              if (val !== undefined && val !== null && yr >= 2019 && yr <= 2026) {
+                ms.gov_debt_gdp[yr - 2019] = Number(Number(val).toFixed(2));
+                updatedPoints++;
+              }
+            }
+          }
+        } catch (_) {}
         const cpi = cache.macro_series[selectedIso].cpi_pct;
         const idx = [100.0];
         for (let i = 1; i < cpi.length; i++) idx.push(Number((idx[i - 1] * (1 + cpi[i] / 100)).toFixed(1)));

@@ -7,6 +7,50 @@ use std::collections::{BTreeMap, HashSet};
 use std::fs;
 use std::path::Path;
 
+fn fill_debt_baseline(
+    by_iso_ind: &mut BTreeMap<(String, String), BTreeMap<u16, f64>>,
+    valid_isos: &HashSet<String>,
+) -> usize {
+    let path = Path::new("data/fallback/imf_weo_debt_2019_2026.json");
+    let Ok(raw) = fs::read_to_string(path) else {
+        return 0;
+    };
+    let Ok(root) = serde_json::from_str::<serde_json::Value>(&raw) else {
+        return 0;
+    };
+    let years: Vec<u16> = root
+        .get("years")
+        .and_then(|v| v.as_array())
+        .map(|arr| {
+            arr.iter()
+                .filter_map(|x| x.as_u64().map(|y| y as u16))
+                .collect()
+        })
+        .unwrap_or_else(|| (2019..=2026).collect());
+    let mut filled = 0usize;
+    if let Some(vals_obj) = root.get("values").and_then(|v| v.as_object()) {
+        for (iso, arr_val) in vals_obj {
+            if !valid_isos.contains(iso) {
+                continue;
+            }
+            if let Some(arr) = arr_val.as_array() {
+                let entry = by_iso_ind
+                    .entry((iso.clone(), "fiscal.gov_debt_pct_gdp".to_string()))
+                    .or_default();
+                for (yr, num_val) in years.iter().zip(arr.iter()) {
+                    if let Some(num) = num_val.as_f64() {
+                        entry.entry(*yr).or_insert_with(|| {
+                            filled += 1;
+                            num
+                        });
+                    }
+                }
+            }
+        }
+    }
+    filled
+}
+
 fn main() -> Result<()> {
     let manifest: Top100Manifest = serde_json::from_str(
         &fs::read_to_string("catalog/top100_manifest.json").context("Missing manifest")?,
@@ -78,6 +122,7 @@ fn main() -> Result<()> {
                 .insert(yr, val);
         }
     }
+    let debt_filled = fill_debt_baseline(&mut by_iso_ind, &valid_isos);
 
     let years: Vec<u16> = (2019..=2026).collect();
     let mut macro_series = BTreeMap::new();
@@ -162,11 +207,12 @@ fn main() -> Result<()> {
         serde_json::to_string(&cache)?,
     )?;
     println!(
-        "[gdt-cache-builder] Built terminal_cache.v1.json ({} countries, {} profiles, {} gov, {} flows, as_of: {}).",
+        "[gdt-cache-builder] Built cache ({} countries, {} profiles, {} gov, {} flows, {} debt pts, as_of: {}).",
         cache.total_countries,
         cache.tax_profiles_count,
         qual_count,
         flow_count,
+        debt_filled,
         cache.generated_at
     );
     Ok(())
