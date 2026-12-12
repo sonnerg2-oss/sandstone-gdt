@@ -60,6 +60,26 @@
     tr.pinned-row td { background: rgba(231, 220, 203, 0.28); }
     tr.pinned-sep td { border-bottom: 2px solid var(--border-strong); }
     .series-tag { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+    .drag-cell { width: 58px; white-space: nowrap; }
+    .drag-controls { display: inline-flex; align-items: center; gap: 2px; }
+    .drag-handle { cursor: grab; color: var(--ink-tertiary); font-size: 13px; padding: 2px 4px; border-radius: 4px; user-select: none; line-height: 1; }
+    .drag-handle:hover { color: var(--ink-primary); background: var(--bg-inset); }
+    .drag-handle:active { cursor: grabbing; }
+    .move-btn { border: none; background: transparent; color: var(--ink-tertiary); cursor: pointer; font-size: 10px; padding: 2px 3px; border-radius: 4px; line-height: 1; opacity: 0.55; transition: 0.12s; }
+    tr:hover .move-btn { opacity: 1; }
+    .move-btn:hover { background: var(--bg-inset); color: var(--accent-bronze-dark); }
+    .star-btn { border: none; background: transparent; cursor: pointer; font-size: 14px; color: var(--border-strong); padding: 2px 3px; line-height: 1; transition: 0.12s; }
+    .star-btn:hover { color: var(--accent-bronze); transform: scale(1.1); }
+    .star-btn.fav { color: var(--accent-bronze-dark); }
+    tr.dragging { opacity: 0.42; background: var(--bg-subtle); }
+    tr.drag-over-top td { box-shadow: inset 0 2.5px 0 0 var(--accent-bronze-dark); }
+    tr.drag-over-bottom td { box-shadow: inset 0 -2.5px 0 0 var(--accent-bronze-dark); }
+    .col-picker-wrap { position: relative; display: inline-block; }
+    .col-picker-menu { position: absolute; right: 0; top: calc(100% + 6px); background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: var(--radius-control); padding: 10px 12px; min-width: 185px; box-shadow: 0 10px 26px rgba(31,29,26,0.12); z-index: 30; display: none; }
+    .col-picker-menu.open { display: block; }
+    .col-picker-menu label { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-primary); padding: 4px 2px; cursor: pointer; }
+    .col-picker-menu label:hover { color: var(--accent-bronze-dark); }
+    .col-picker-title { font-size: 10.5px; font-weight: 700; color: var(--ink-tertiary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; padding-bottom: 5px; border-bottom: 1px solid var(--border-hairline); }
     .legend-row { display: flex; gap: 14px; flex-wrap: wrap; font-size: 11.5px; color: var(--ink-secondary); margin-bottom: 8px; }
     .legend-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 5px; }
     .cofog-row { display: grid; grid-template-columns: 110px 1fr 44px; align-items: center; gap: 10px; font-size: 12px; margin-bottom: 7px; }
@@ -216,37 +236,43 @@
               <div class="card-head">
                 <div>
                   <h2 class="card-title">Ülkeleri Karşılaştır (İlk 100 Ekonomi)</h2>
-                  <div class="card-sub">Soldaki düğmeyi açarak grafiğe ekleyin, ülke adına tıklayarak inceleyin</div>
+                  <div class="card-sub">Satırları sürükleyerek veya oklarla sırasını değiştirin, yıldızla kendi listenizi oluşturun</div>
                 </div>
-                <span class="badge" id="shownCount">100 ülke</span>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                  <div class="col-picker-wrap">
+                    <button class="btn-subtle" id="btnColPicker" onclick="toggleColPicker(event)" title="Tabloda görünecek sütunları seçin">Sütunlar ▾</button>
+                    <div class="col-picker-menu" id="colPickerMenu" onclick="event.stopPropagation()">
+                      <div class="col-picker-title">Görünür Sütunlar</div>
+                      <div id="colPickerList"></div>
+                    </div>
+                  </div>
+                  <span class="badge" id="shownCount">100 ülke</span>
+                </div>
               </div>
               <div class="chips" id="filterChips">
                 <button class="chip active" data-filter="ALL">Tümü (100)</button>
-                <button class="chip" data-filter="TIER1">En Büyük 30 (Detaylı)</button>
-                <button class="chip" data-filter="CRYPTO0">Kripto Vergisi %0</button>
-                <button class="chip" data-filter="LOWCIT">Şirket Vergisi &lt; %20</button>
+                <button class="chip" data-filter="FAV" id="chipFav">★ Listem (6)</button>
+                <button class="chip" data-filter="TIER1">En Büyük 30</button>
+                <button class="chip" data-filter="CRYPTO0">Kripto %0</button>
+                <button class="chip" data-filter="LOWCIT">Şirket V. &lt; %20</button>
                 <button class="chip" data-filter="EUROPE">Avrupa</button>
-                <button class="chip" data-filter="MENA">Orta Doğu &amp; Körfez</button>
+                <button class="chip" data-filter="MENA">Körfez &amp; MENA</button>
               </div>
               <div class="table-wrap">
                 <table>
-                  <thead><tr>
-                    <th style="width:42px">Kıyas</th>
-                    <th class="sortable" data-sort="name_tr" onclick="setSort('name_tr')">Ülke <span class="sort-ind" id="sort_name_tr"></span></th>
-                    <th class="sortable" data-sort="cit" onclick="setSort('cit')">Şirket V. <span class="sort-ind" id="sort_cit"></span></th>
-                    <th class="sortable" data-sort="vat" onclick="setSort('vat')">KDV <span class="sort-ind" id="sort_vat"></span></th>
-                    <th class="sortable" data-sort="crypto" onclick="setSort('crypto')">Kripto <span class="sort-ind" id="sort_crypto"></span></th>
-                    <th class="sortable" data-sort="cpi" onclick="setSort('cpi')">Enflasyon <span class="sort-ind" id="sort_cpi"></span></th>
-                    <th>Gidişat</th>
-                  </tr></thead>
+                  <thead id="screenerHead"></thead>
                   <tbody id="screenerBody"></tbody>
                 </table>
               </div>
               <div class="active-strip">
                 <span id="compareSummary">Grafik ve hesapta kıyaslananlar: Türkiye, Almanya, BAE</span>
-                <div style="display:flex;gap:6px;align-items:center">
+                <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap">
+                  <button class="btn-subtle" id="btnCustomOrder" onclick="activateCustomOrder()" title="Kendi sürükle-bırak sıralamana geç">Özel Sıram</button>
                   <button class="btn-subtle active" id="btnPinToggle" onclick="togglePinSelected()" title="Seçili ve kıyaslanan ülkeleri tablonun en üstünde tut">Üstte Sabit</button>
-                  <button class="btn-subtle" onclick="resetCompare()">Sıfırla</button>
+                  <button class="btn-subtle" onclick="exportListPrefs()" title="Kendi liste düzenini JSON olarak yedekle">Yedekle</button>
+                  <button class="btn-subtle" onclick="document.getElementById('importPrefsInput').click()" title="Kayıtlı liste düzenini yükle">Yükle</button>
+                  <input type="file" id="importPrefsInput" accept=".json" style="display:none" onchange="importListPrefs(event)" />
+                  <button class="btn-subtle" onclick="resetCompare()" title="Tüm sıralama, sütun ve listeyi varsayılana döndür">Sıfırla</button>
                 </div>
               </div>
             </div>
@@ -368,7 +394,58 @@
     const SERIES_COLORS = ['#9A7B56', '#4E6E58', '#4A6572', '#A85545'];
     let wasmEngine = null, cache = null, selectedIso = 'TUR', comparedIsos = ['TUR', 'DEU', 'ARE'];
     let activeFilter = 'ALL', chartMode = 'cpi', periodMode = 'yearly';
+    const PREFS_KEY = 'sandstone_gdt_list_prefs_v1';
+    const ALL_COLUMNS = [
+      { key: 'cit', label: 'Şirket V.', sortable: true, defaultOn: true },
+      { key: 'vat', label: 'KDV', sortable: true, defaultOn: true },
+      { key: 'crypto', label: 'Kripto', sortable: true, defaultOn: true },
+      { key: 'cpi', label: 'Enflasyon', sortable: true, defaultOn: true },
+      { key: 'growth', label: 'Büyüme', sortable: true, defaultOn: false },
+      { key: 'wage', label: 'Taban Ücret', sortable: true, defaultOn: false },
+      { key: 'rent', label: 'Kira ($)', sortable: true, defaultOn: false },
+      { key: 'spark', label: 'Gidişat', sortable: false, defaultOn: true },
+    ];
     let pinSelected = true, sortKey = 'rank', sortDir = 'asc', chartHoverIdx = -1;
+    let customOrder = [];
+    let favorites = ['TUR', 'DEU', 'ARE', 'USA', 'GBR', 'SGP'];
+    let visibleCols = ALL_COLUMNS.filter(c => c.defaultOn).map(c => c.key);
+    let draggedIso = null;
+
+    function loadListPrefs() {
+      try {
+        const raw = localStorage.getItem(PREFS_KEY);
+        if (!raw) return;
+        const prefs = JSON.parse(raw);
+        if (Array.isArray(prefs.customOrder) && prefs.customOrder.length) customOrder = prefs.customOrder;
+        if (Array.isArray(prefs.favorites)) favorites = prefs.favorites;
+        if (Array.isArray(prefs.comparedIsos) && prefs.comparedIsos.length) comparedIsos = prefs.comparedIsos.slice(0, 4);
+        if (typeof prefs.selectedIso === 'string') selectedIso = prefs.selectedIso;
+        if (Array.isArray(prefs.visibleCols) && prefs.visibleCols.length) visibleCols = prefs.visibleCols;
+        if (typeof prefs.pinSelected === 'boolean') pinSelected = prefs.pinSelected;
+        if (typeof prefs.sortKey === 'string') sortKey = prefs.sortKey;
+        if (prefs.sortDir === 'asc' || prefs.sortDir === 'desc') sortDir = prefs.sortDir;
+      } catch (_) {}
+    }
+
+    function saveListPrefs() {
+      try {
+        localStorage.setItem(PREFS_KEY, JSON.stringify({
+          customOrder, favorites, comparedIsos, selectedIso, visibleCols, pinSelected, sortKey, sortDir
+        }));
+      } catch (_) {}
+    }
+
+    function ensureCustomOrder() {
+      if (!cache) return;
+      const allIsos = cache.countries.map(c => c.iso3);
+      const validSet = new Set(allIsos);
+      const cleaned = customOrder.filter(iso => validSet.has(iso));
+      const existingSet = new Set(cleaned);
+      for (const iso of allIsos) {
+        if (!existingSet.has(iso)) cleaned.push(iso);
+      }
+      customOrder = cleaned;
+    }
     let duckDb = null, duckConn = null, duckReady = false, duckLoading = false;
     let lastSqlRows = [], lastSqlCols = [];
 
@@ -726,6 +803,11 @@ ORDER BY tr.effective_year DESC;`
         try { const r = await fetch(url); if (r.ok) { cache = await r.json(); break; } } catch (_) {}
       }
       if (!cache) { document.getElementById('kpiHeading').textContent = 'Veri yüklenemedi — lütfen HTTP sunucusuyla açın.'; return; }
+      loadListPrefs();
+      ensureCustomOrder();
+      if (!cache.countries.some(c => c.iso3 === selectedIso)) selectedIso = 'TUR';
+      document.getElementById('btnPinToggle').classList.toggle('active', pinSelected);
+      renderColPicker();
       renderAll();
     }
 
@@ -870,6 +952,17 @@ ORDER BY tr.effective_year DESC;`
       });
     }
 
+    function renderColPicker() {
+      const box = document.getElementById('colPickerList');
+      if (!box) return;
+      box.innerHTML = ALL_COLUMNS.map(col => `
+        <label>
+          <input type="checkbox" value="${col.key}" ${visibleCols.includes(col.key) ? 'checked' : ''} onchange="toggleColumn('${col.key}')" />
+          <span>${col.label}</span>
+        </label>
+      `).join('');
+    }
+
     function updateSortIndicators() {
       document.querySelectorAll('th.sortable').forEach(th => {
         const key = th.dataset.sort;
@@ -877,12 +970,83 @@ ORDER BY tr.effective_year DESC;`
         const span = document.getElementById(`sort_${key}`);
         if (span) span.textContent = key === sortKey ? (sortDir === 'asc' ? '↑' : '↓') : '';
       });
+      const btnCustom = document.getElementById('btnCustomOrder');
+      if (btnCustom) btnCustom.classList.toggle('active', sortKey === 'custom');
+      const btnPin = document.getElementById('btnPinToggle');
+      if (btnPin) btnPin.classList.toggle('active', pinSelected);
+    }
+
+    function getOrderIndex(iso) {
+      const idx = customOrder.indexOf(iso);
+      return idx === -1 ? 9999 : idx;
+    }
+
+    function switchToManualOrderFromCurrent(filteredIsos) {
+      // Preserve what the user currently sees before applying their manual move
+      if (sortKey !== 'custom' || pinSelected) {
+        const rest = customOrder.filter(iso => !filteredIsos.includes(iso));
+        customOrder = [...filteredIsos, ...rest];
+        sortKey = 'custom';
+        sortDir = 'asc';
+        if (pinSelected) {
+          pinSelected = false;
+        }
+      }
+    }
+
+    function moveCountryRelative(iso, direction, visibleIsos) {
+      switchToManualOrderFromCurrent(visibleIsos);
+      const visIdx = visibleIsos.indexOf(iso);
+      if (visIdx === -1) return;
+      let targetIso = null;
+      if (direction === 'top') {
+        if (visIdx === 0) return;
+        targetIso = visibleIsos[0];
+        customOrder = customOrder.filter(x => x !== iso);
+        const tPos = customOrder.indexOf(targetIso);
+        customOrder.splice(tPos, 0, iso);
+      } else if (direction === 'up' && visIdx > 0) {
+        targetIso = visibleIsos[visIdx - 1];
+        customOrder = customOrder.filter(x => x !== iso);
+        const tPos = customOrder.indexOf(targetIso);
+        customOrder.splice(tPos, 0, iso);
+      } else if (direction === 'down' && visIdx < visibleIsos.length - 1) {
+        targetIso = visibleIsos[visIdx + 1];
+        customOrder = customOrder.filter(x => x !== iso);
+        const tPos = customOrder.indexOf(targetIso);
+        customOrder.splice(tPos + 1, 0, iso);
+      } else {
+        return;
+      }
+      saveListPrefs();
+      renderScreener();
+    }
+
+    function reorderByDrag(sourceIso, targetIso, insertAfter, visibleIsos) {
+      if (!sourceIso || !targetIso || sourceIso === targetIso) return;
+      switchToManualOrderFromCurrent(visibleIsos);
+      customOrder = customOrder.filter(x => x !== sourceIso);
+      const targetPos = customOrder.indexOf(targetIso);
+      if (targetPos === -1) {
+        customOrder.push(sourceIso);
+      } else {
+        customOrder.splice(insertAfter ? targetPos + 1 : targetPos, 0, sourceIso);
+      }
+      saveListPrefs();
+      renderScreener();
+      const c = cache.countries.find(x => x.iso3 === sourceIso);
+      showToast(`${c?.name_tr || sourceIso} taşındı — özel sıralamanız tarayıcıda kaydedildi.`);
     }
 
     function renderScreener() {
+      ensureCustomOrder();
       const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      const favChip = document.getElementById('chipFav');
+      if (favChip) favChip.textContent = `★ Listem (${favorites.length})`;
+
       const filtered = cache.countries.filter(c => {
         const p = cache.tax_profiles[c.iso3];
+        if (activeFilter === 'FAV' && !favorites.includes(c.iso3)) return false;
         if (activeFilter === 'TIER1' && c.tier !== 1) return false;
         if (activeFilter === 'CRYPTO0' && Number(p.crypto_tax_pct) !== 0) return false;
         if (activeFilter === 'LOWCIT' && Number(p.corporate_standard_pct) >= 20) return false;
@@ -902,6 +1066,7 @@ ORDER BY tr.effective_year DESC;`
           if (b.iso3 === selectedIso) return 1;
           return comparedIsos.indexOf(a.iso3) - comparedIsos.indexOf(b.iso3);
         }
+        if (sortKey === 'custom') return getOrderIndex(a.iso3) - getOrderIndex(b.iso3);
         const ta = cache.tax_profiles[a.iso3], tb = cache.tax_profiles[b.iso3];
         const ma = cache.macro_series[a.iso3], mb = cache.macro_series[b.iso3];
         if (sortKey === 'name_tr') return a.name_tr.localeCompare(b.name_tr, 'tr') * dirMult;
@@ -909,17 +1074,40 @@ ORDER BY tr.effective_year DESC;`
         if (sortKey === 'vat') return (Number(ta.vat_standard_pct) - Number(tb.vat_standard_pct)) * dirMult;
         if (sortKey === 'crypto') return (Number(ta.crypto_tax_pct) - Number(tb.crypto_tax_pct)) * dirMult;
         if (sortKey === 'cpi') return (ma.cpi_pct[7] - mb.cpi_pct[7]) * dirMult;
+        if (sortKey === 'growth') return (ma.growth_pct[7] - mb.growth_pct[7]) * dirMult;
+        if (sortKey === 'wage') return (a.min_wage_usd_monthly - b.min_wage_usd_monthly) * dirMult;
+        if (sortKey === 'rent') return (a.avg_rent_usd_monthly - b.avg_rent_usd_monthly) * dirMult;
         return (a.rank - b.rank) * dirMult;
       });
+
+      const activeCols = ALL_COLUMNS.filter(col => visibleCols.includes(col.key));
+      const thead = document.getElementById('screenerHead');
+      thead.innerHTML = `<tr>
+        <th style="width:62px" title="Sürükle veya oklarla taşı">Sıra</th>
+        <th style="width:40px">Kıyas</th>
+        <th class="sortable" data-sort="name_tr" onclick="setSort('name_tr')">Ülke <span class="sort-ind" id="sort_name_tr"></span></th>
+        ${activeCols.map(col => col.sortable
+          ? `<th class="sortable" data-sort="${col.key}" onclick="setSort('${col.key}')">${col.label} <span class="sort-ind" id="sort_${col.key}"></span></th>`
+          : `<th>${col.label}</th>`
+        ).join('')}
+      </tr>`;
 
       updateSortIndicators();
       document.getElementById('shownCount').textContent = `${filtered.length} ülke`;
       const pinnedCount = filtered.filter(c => isPinned(c.iso3)).length;
+      const visibleIsos = filtered.map(c => c.iso3);
       const tbody = document.getElementById('screenerBody');
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="${3 + activeCols.length}" style="text-align:center;padding:24px;color:var(--ink-tertiary)">${activeFilter === 'FAV' ? 'Henüz yıldızladığınız ülke yok — Tümü sekmesinden ☆ simgesine tıklayarak kendi listenizi oluşturabilirsiniz.' : 'Aramanızla eşleşen ülke bulunamadı.'}</td></tr>`;
+        return;
+      }
+
       tbody.innerHTML = filtered.map((c, rowIdx) => {
         const p = cache.tax_profiles[c.iso3], m = cache.macro_series[c.iso3];
         const compIdx = comparedIsos.indexOf(c.iso3);
         const isOn = compIdx !== -1;
+        const isFav = favorites.includes(c.iso3);
         const rowPinned = isPinned(c.iso3);
         const isLastPinned = rowPinned && rowIdx === pinnedCount - 1 && pinnedCount < filtered.length;
         const cls = [
@@ -927,24 +1115,109 @@ ORDER BY tr.effective_year DESC;`
           isLastPinned ? 'pinned-sep' : ''
         ].filter(Boolean).join(' ');
         const colorDot = isOn ? `<span class="series-tag" style="background:${SERIES_COLORS[compIdx % SERIES_COLORS.length]}" title="Grafikte aktif"></span>` : '';
-        return `<tr class="${cls}">
+
+        const dynamicCells = activeCols.map(col => {
+          if (col.key === 'cit') return `<td class="mono">%${Number(p.corporate_standard_pct).toFixed(0)}</td>`;
+          if (col.key === 'vat') return `<td class="mono">%${Number(p.vat_standard_pct).toFixed(0)}</td>`;
+          if (col.key === 'crypto') return `<td class="mono" style="color:${Number(p.crypto_tax_pct)===0?'var(--accent-sage)':'inherit'}">%${Number(p.crypto_tax_pct).toFixed(0)}</td>`;
+          if (col.key === 'cpi') return `<td class="mono" style="color:${m.cpi_pct[7]>10?'var(--accent-terracotta)':'inherit'}">%${m.cpi_pct[7].toFixed(1)}</td>`;
+          if (col.key === 'growth') return `<td class="mono" style="color:${m.growth_pct[7]>=0?'var(--accent-sage)':'var(--accent-terracotta)'}">${m.growth_pct[7]>=0?'+':''}%${m.growth_pct[7].toFixed(1)}</td>`;
+          if (col.key === 'wage') return `<td class="mono">$${c.min_wage_usd_monthly.toLocaleString('tr-TR')}</td>`;
+          if (col.key === 'rent') return `<td class="mono">$${c.avg_rent_usd_monthly.toLocaleString('tr-TR')}</td>`;
+          if (col.key === 'spark') return `<td>${makeMiniSpark(m.cpi_pct, m.cpi_pct[7]>10?'#A85545':'#9A7B56', 54, 18)}</td>`;
+          return '<td>—</td>';
+        }).join('');
+
+        return `<tr class="${cls}" draggable="true" data-iso="${c.iso3}">
+          <td class="drag-cell">
+            <span class="drag-controls">
+              <span class="drag-handle" title="Sürükleyip bırakarak sırayı değiştir">⋮⋮</span>
+              <button class="move-btn" data-move="up" data-iso="${c.iso3}" title="Bir yukarı taşı">▲</button>
+              <button class="move-btn" data-move="down" data-iso="${c.iso3}" title="Bir aşağı taşı">▼</button>
+              <button class="move-btn" data-move="top" data-iso="${c.iso3}" title="En üste al">⤒</button>
+            </span>
+          </td>
           <td><button class="toggle-pill ${isOn ? 'on' : ''}" data-toggle="${c.iso3}" aria-label="${c.name_tr} kıyasla"></button></td>
-          <td style="cursor:pointer" data-select="${c.iso3}">${colorDot}<b>${c.name_tr}</b> <span class="mono" style="font-size:10.5px;color:var(--ink-tertiary)">${c.iso3}</span><div style="font-size:10.5px;color:var(--ink-tertiary)">${c.reference_city}</div></td>
-          <td class="mono">%${Number(p.corporate_standard_pct).toFixed(0)}</td>
-          <td class="mono">%${Number(p.vat_standard_pct).toFixed(0)}</td>
-          <td class="mono" style="color:${Number(p.crypto_tax_pct)===0?'var(--accent-sage)':'inherit'}">%${Number(p.crypto_tax_pct).toFixed(0)}</td>
-          <td class="mono" style="color:${m.cpi_pct[7]>10?'var(--accent-terracotta)':'inherit'}">%${m.cpi_pct[7].toFixed(1)}</td>
-          <td>${makeMiniSpark(m.cpi_pct, m.cpi_pct[7]>10?'#A85545':'#9A7B56', 54, 18)}</td>
+          <td style="cursor:pointer" data-select="${c.iso3}">
+            <div style="display:flex;align-items:center;gap:4px">
+              <button class="star-btn ${isFav ? 'fav' : ''}" data-fav="${c.iso3}" title="${isFav ? 'Listemden çıkar' : 'Kendi listeme ekle'}">${isFav ? '★' : '☆'}</button>
+              <div>
+                ${colorDot}<b>${c.name_tr}</b> <span class="mono" style="font-size:10.5px;color:var(--ink-tertiary)">${c.iso3}</span>
+                <div style="font-size:10.5px;color:var(--ink-tertiary)">${c.reference_city}</div>
+              </div>
+            </div>
+          </td>
+          ${dynamicCells}
         </tr>`;
       }).join('');
+
+      // Attach row drag-and-drop listeners
+      tbody.querySelectorAll('tr[draggable="true"]').forEach(tr => {
+        tr.addEventListener('dragstart', e => {
+          draggedIso = tr.dataset.iso;
+          tr.classList.add('dragging');
+          e.dataTransfer.effectAllowed = 'move';
+          try { e.dataTransfer.setData('text/plain', draggedIso); } catch (_) {}
+        });
+        tr.addEventListener('dragend', () => {
+          draggedIso = null;
+          tr.classList.remove('dragging');
+          tbody.querySelectorAll('tr').forEach(r => r.classList.remove('drag-over-top', 'drag-over-bottom'));
+        });
+        tr.addEventListener('dragover', e => {
+          if (!draggedIso || draggedIso === tr.dataset.iso) return;
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'move';
+          const rect = tr.getBoundingClientRect();
+          const after = (e.clientY - rect.top) > rect.height / 2;
+          tr.classList.toggle('drag-over-top', !after);
+          tr.classList.toggle('drag-over-bottom', after);
+        });
+        tr.addEventListener('dragleave', () => {
+          tr.classList.remove('drag-over-top', 'drag-over-bottom');
+        });
+        tr.addEventListener('drop', e => {
+          e.preventDefault();
+          const targetIso = tr.dataset.iso;
+          const rect = tr.getBoundingClientRect();
+          const after = (e.clientY - rect.top) > rect.height / 2;
+          tr.classList.remove('drag-over-top', 'drag-over-bottom');
+          reorderByDrag(draggedIso, targetIso, after, visibleIsos);
+        });
+      });
+
+      tbody.querySelectorAll('[data-move]').forEach(btn => btn.addEventListener('click', e => {
+        e.stopPropagation();
+        moveCountryRelative(btn.dataset.iso, btn.dataset.move, visibleIsos);
+      }));
+
+      tbody.querySelectorAll('[data-fav]').forEach(btn => btn.addEventListener('click', e => {
+        e.stopPropagation();
+        const iso = btn.dataset.fav;
+        if (favorites.includes(iso)) {
+          favorites = favorites.filter(x => x !== iso);
+        } else {
+          favorites.push(iso);
+        }
+        saveListPrefs();
+        renderScreener();
+      }));
+
       tbody.querySelectorAll('[data-toggle]').forEach(btn => btn.addEventListener('click', e => {
         e.stopPropagation();
         const iso = btn.dataset.toggle;
         if (comparedIsos.includes(iso)) { if (comparedIsos.length > 1) comparedIsos = comparedIsos.filter(x => x !== iso); }
         else { if (comparedIsos.length >= 4) comparedIsos.shift(); comparedIsos.push(iso); }
+        saveListPrefs();
         renderScreener(); renderChart(); renderSimulator();
       }));
-      tbody.querySelectorAll('[data-select]').forEach(td => td.addEventListener('click', () => { selectedIso = td.dataset.select; renderAll(); }));
+
+      tbody.querySelectorAll('[data-select]').forEach(td => td.addEventListener('click', () => {
+        selectedIso = td.dataset.select;
+        saveListPrefs();
+        renderAll();
+      }));
+
       document.getElementById('compareSummary').textContent = `Grafik ve hesapta kıyaslananlar: ${comparedIsos.map(i => cache.countries.find(x => x.iso3 === i)?.name_tr || i).join(', ')}`;
     }
 
@@ -990,17 +1263,99 @@ ORDER BY tr.effective_year DESC;`
 
     window.setChartMode = m => { chartMode = m; ['modeCpi','modeIndex','modeGov'].forEach(id => document.getElementById(id).classList.remove('active')); document.getElementById(m==='cpi'?'modeCpi':(m==='index'?'modeIndex':'modeGov')).classList.add('active'); renderChart(); };
     window.setPeriodMode = m => { periodMode = m; document.getElementById('btnYearly').classList.toggle('active', m==='yearly'); document.getElementById('btnMonthly').classList.toggle('active', m==='monthly'); renderSimulator(); };
-    window.resetCompare = () => { comparedIsos = ['TUR', 'DEU', 'ARE']; sortKey = 'rank'; sortDir = 'asc'; renderScreener(); renderChart(); renderSimulator(); };
+    window.resetCompare = () => {
+      comparedIsos = ['TUR', 'DEU', 'ARE'];
+      selectedIso = 'TUR';
+      favorites = ['TUR', 'DEU', 'ARE', 'USA', 'GBR', 'SGP'];
+      visibleCols = ALL_COLUMNS.filter(c => c.defaultOn).map(c => c.key);
+      customOrder = cache ? cache.countries.map(c => c.iso3) : [];
+      pinSelected = true;
+      sortKey = 'rank';
+      sortDir = 'asc';
+      activeFilter = 'ALL';
+      document.querySelectorAll('#filterChips .chip').forEach(b => b.classList.toggle('active', b.dataset.filter === 'ALL'));
+      try { localStorage.removeItem(PREFS_KEY); } catch (_) {}
+      renderColPicker();
+      renderAll();
+      showToast('Liste düzeni, özel sıralama ve sütunlar varsayılana sıfırlandı.');
+    };
     window.setSort = key => {
       if (sortKey === key) { sortDir = sortDir === 'asc' ? 'desc' : 'asc'; }
       else { sortKey = key; sortDir = key === 'name_tr' ? 'asc' : 'desc'; }
+      saveListPrefs();
       renderScreener();
+    };
+    window.activateCustomOrder = () => {
+      sortKey = 'custom';
+      sortDir = 'asc';
+      pinSelected = false;
+      saveListPrefs();
+      renderScreener();
+      showToast('Özel sıralama modu aktif — satırları sürükleyerek veya oklarla hareket ettirebilirsiniz.');
     };
     window.togglePinSelected = () => {
       pinSelected = !pinSelected;
-      document.getElementById('btnPinToggle').classList.toggle('active', pinSelected);
+      saveListPrefs();
       renderScreener();
     };
+    window.toggleColPicker = e => {
+      e.stopPropagation();
+      document.getElementById('colPickerMenu').classList.toggle('open');
+    };
+    window.toggleColumn = key => {
+      if (visibleCols.includes(key)) {
+        if (visibleCols.length <= 1) {
+          showToast('En az 1 veri sütunu görünür kalmalıdır.');
+          renderColPicker();
+          return;
+        }
+        visibleCols = visibleCols.filter(k => k !== key);
+      } else {
+        visibleCols.push(key);
+      }
+      saveListPrefs();
+      renderScreener();
+    };
+    window.exportListPrefs = () => {
+      saveListPrefs();
+      const payload = { version: 1, exportedAt: new Date().toISOString(), customOrder, favorites, comparedIsos, selectedIso, visibleCols, pinSelected, sortKey, sortDir };
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+      a.download = 'sandstone-liste-duzenim.json';
+      a.click();
+      showToast('Kişisel liste düzeniniz JSON olarak indirildi.');
+    };
+    window.importListPrefs = e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const prefs = JSON.parse(String(reader.result));
+          if (Array.isArray(prefs.customOrder)) customOrder = prefs.customOrder;
+          if (Array.isArray(prefs.favorites)) favorites = prefs.favorites;
+          if (Array.isArray(prefs.comparedIsos) && prefs.comparedIsos.length) comparedIsos = prefs.comparedIsos.slice(0, 4);
+          if (typeof prefs.selectedIso === 'string') selectedIso = prefs.selectedIso;
+          if (Array.isArray(prefs.visibleCols) && prefs.visibleCols.length) visibleCols = prefs.visibleCols;
+          if (typeof prefs.pinSelected === 'boolean') pinSelected = prefs.pinSelected;
+          if (typeof prefs.sortKey === 'string') sortKey = prefs.sortKey;
+          if (prefs.sortDir === 'asc' || prefs.sortDir === 'desc') sortDir = prefs.sortDir;
+          ensureCustomOrder();
+          saveListPrefs();
+          renderColPicker();
+          renderAll();
+          showToast('Kayıtlı liste düzeniniz başarıyla yüklendi.');
+        } catch (_) {
+          showToast('Geçersiz JSON yedek dosyası.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    };
+    document.addEventListener('click', () => {
+      const menu = document.getElementById('colPickerMenu');
+      if (menu) menu.classList.remove('open');
+    });
     window.openDrawer = iso => {
       const c = cache.countries.find(x => x.iso3 === iso), p = cache.tax_profiles[iso];
       document.getElementById('drTier').textContent = c.tier === 1 ? 'İlk 30 — Tam Detaylı Model' : `Kademe ${c.tier} — Standart Model`;
