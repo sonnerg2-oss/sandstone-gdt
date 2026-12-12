@@ -20,6 +20,11 @@ jobs:
         uses: Swatinem/rust-cache@v2
       - name: Run 11-indicator World Bank + IMF WEO + FX ETL
         run: cargo run --release --bin gdt-etl -- --date-range 2019:2026
+      - name: Export ZSTD Parquet timeseries for DuckDB-Wasm
+        run: |
+          python3 -m venv /tmp/gdt-pq
+          /tmp/gdt-pq/bin/pip install --quiet duckdb
+          /tmp/gdt-pq/bin/python scripts/export_parquet.py
       - name: Rebuild terminal_cache.v1.json
         run: cargo run --release --bin gdt-cache-builder
       - name: Validate 100 countries across 7 layers
@@ -28,6 +33,6 @@ jobs:
         run: |
           git config user.name "gdt-bot"
           git config user.email "bot@sandstone-gdt.org"
-          git add data/timeseries/macro_long_2019_2026.csv data/fx/fx_rates_2026.json data/cache/terminal_cache.v1.json
-          git diff --staged --quiet || git commit -m "data: sync Top-100 11-indicator macro, treasury, FX & cache"
+          git add data/timeseries/macro_long_2019_2026.csv data/timeseries/macro_long_2019_2026.parquet data/fx/fx_rates_2026.json data/cache/terminal_cache.v1.json
+          git diff --staged --quiet || git commit -m "data: sync Top-100 11-indicator macro, parquet, treasury, FX & cache"
           git push

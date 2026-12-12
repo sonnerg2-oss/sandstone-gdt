@@ -41,6 +41,11 @@ jobs:
         uses: jetli/wasm-pack-action@v0.4.0
       - name: Build Rust WASM tax engine (release)
         run: wasm-pack build crates/gdt-wasm --release --target web --out-dir ../../web/pkg
+      - name: Export ZSTD Parquet timeseries for DuckDB-Wasm
+        run: |
+          python3 -m venv /tmp/gdt-pq
+          /tmp/gdt-pq/bin/pip install --quiet duckdb
+          /tmp/gdt-pq/bin/python scripts/export_parquet.py
       - name: Rebuild terminal_cache.v1.json
         run: cargo run --release --bin gdt-cache-builder
       - name: Assemble GitHub Pages static artifact
