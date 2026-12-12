@@ -1,21 +1,33 @@
-name: Scheduled ETL — Sync 2019-2026 Top 100 Data & FX
+name: Scheduled ETL - Sync 2019-2026 Top 100 Data & FX
+
 on:
-  schedule: [ { cron: '0 4 * * 1' } ]
+  schedule:
+    - cron: '0 4 * * 1'
   workflow_dispatch:
-permissions: { contents: write }
+
+permissions:
+  contents: write
+
 jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-      - run: cargo run --release --bin gdt-etl -- --date-range 2019:2026
-      - run: cargo run --release --bin gdt-cache-builder
-      - run: cargo run --release --bin gdt-validator
-      - run: |
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+      - name: Run 11-indicator World Bank + IMF WEO + FX ETL
+        run: cargo run --release --bin gdt-etl -- --date-range 2019:2026
+      - name: Rebuild terminal_cache.v1.json
+        run: cargo run --release --bin gdt-cache-builder
+      - name: Validate 100 countries across 7 layers
+        run: cargo run --release --bin gdt-validator
+      - name: Commit and push updated data
+        run: |
           git config user.name "gdt-bot"
           git config user.email "bot@sandstone-gdt.org"
           git add data/timeseries/macro_long_2019_2026.csv data/fx/fx_rates_2026.json data/cache/terminal_cache.v1.json
-          git diff --staged --quiet || git commit -m "data: sync Top-100 2019-2026 macro, FX & cache"
+          git diff --staged --quiet || git commit -m "data: sync Top-100 11-indicator macro, treasury, FX & cache"
           git push

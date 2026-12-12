@@ -1,5 +1,5 @@
 {
-  "catalog_version": "3.0.0",
+  "catalog_version": "4.0.0",
   "baseline_year": 2019,
   "indicators": [
     {
@@ -82,8 +82,110 @@
         "code": "SL.UEM.TOTL.ZS"
       },
       "fallback_source": {
-        "provider": "ILOSTAT",
-        "code": "UNE_2EAP_SEX_AGE_RT_A"
+        "provider": "IMF_WEO",
+        "code": "LUR"
+      },
+      "storage_path": "data/timeseries/macro_long_2019_2026.csv"
+    },
+    {
+      "indicator_id": "demographics.population_total",
+      "domain": "demographics",
+      "data_layer": "timeseries",
+      "value_type": "decimal",
+      "unit": "count",
+      "frequency": "annual",
+      "primary_source": {
+        "provider": "World Bank",
+        "code": "SP.POP.TOTL"
+      },
+      "fallback_source": {
+        "provider": "IMF_WEO",
+        "code": "LP"
+      },
+      "storage_path": "data/timeseries/macro_long_2019_2026.csv"
+    },
+    {
+      "indicator_id": "macro.gdp_per_capita_ppp_usd",
+      "domain": "macro",
+      "data_layer": "timeseries",
+      "value_type": "decimal",
+      "unit": "USD_PPP",
+      "frequency": "annual",
+      "primary_source": {
+        "provider": "World Bank",
+        "code": "NY.GDP.PCAP.PP.CD"
+      },
+      "fallback_source": {
+        "provider": "IMF_WEO",
+        "code": "PPPPC"
+      },
+      "storage_path": "data/timeseries/macro_long_2019_2026.csv"
+    },
+    {
+      "indicator_id": "fiscal.gov_debt_pct_gdp",
+      "domain": "fiscal",
+      "data_layer": "timeseries",
+      "value_type": "percentage",
+      "unit": "pct_GDP",
+      "frequency": "annual",
+      "primary_source": {
+        "provider": "World Bank",
+        "code": "GC.DOD.TOTL.GD.ZS"
+      },
+      "fallback_source": {
+        "provider": "IMF_WEO",
+        "code": "GGXWDG_NGDP"
+      },
+      "storage_path": "data/timeseries/macro_long_2019_2026.csv"
+    },
+    {
+      "indicator_id": "fiscal.fiscal_balance_pct_gdp",
+      "domain": "fiscal",
+      "data_layer": "timeseries",
+      "value_type": "percentage",
+      "unit": "pct_GDP",
+      "frequency": "annual",
+      "primary_source": {
+        "provider": "World Bank",
+        "code": "GC.NLD.TOTL.GD.ZS"
+      },
+      "fallback_source": {
+        "provider": "IMF_WEO",
+        "code": "GGXCNL_NGDP"
+      },
+      "storage_path": "data/timeseries/macro_long_2019_2026.csv"
+    },
+    {
+      "indicator_id": "monetary.fx_reserves_usd",
+      "domain": "monetary",
+      "data_layer": "timeseries",
+      "value_type": "decimal",
+      "unit": "USD_nominal",
+      "frequency": "annual",
+      "primary_source": {
+        "provider": "World Bank",
+        "code": "FI.RES.TOTL.CD"
+      },
+      "fallback_source": {
+        "provider": "NONE",
+        "code": ""
+      },
+      "storage_path": "data/timeseries/macro_long_2019_2026.csv"
+    },
+    {
+      "indicator_id": "external.current_account_pct_gdp",
+      "domain": "external",
+      "data_layer": "timeseries",
+      "value_type": "percentage",
+      "unit": "pct_GDP",
+      "frequency": "annual",
+      "primary_source": {
+        "provider": "World Bank",
+        "code": "BN.CAB.XOKA.GD.ZS"
+      },
+      "fallback_source": {
+        "provider": "IMF_WEO",
+        "code": "BCA_NGDPD"
       },
       "storage_path": "data/timeseries/macro_long_2019_2026.csv"
     }

@@ -61,12 +61,32 @@ fn main() -> Result<()> {
                 })
                 .collect()
         };
+        let get_opt_vec = |ind: &str, div: f64| -> Vec<Option<f64>> {
+            let m = by_iso_ind.get(&(iso.clone(), ind.to_string()));
+            years
+                .iter()
+                .map(|y| {
+                    m.and_then(|x| x.get(y))
+                        .copied()
+                        .map(|raw| ((raw / div) * 100.0).round() / 100.0)
+                })
+                .collect()
+        };
         let cpi_pct = get_vec("macro.inflation_cpi_pct", 1.0);
         let mut cpi_idx = vec![100.0];
         for &pct in cpi_pct.iter().skip(1) {
             let prev = *cpi_idx.last().unwrap_or(&100.0);
             cpi_idx.push(((prev * (1.0 + pct / 100.0)) * 10.0).round() / 10.0);
         }
+        let pop_series = get_opt_vec("demographics.population_total", 1e6);
+        let population_m = pop_series
+            .iter()
+            .rev()
+            .flatten()
+            .copied()
+            .find(|&v| v > 0.0)
+            .unwrap_or(0.0);
+
         let series = CountryMacroSeries {
             years: years.clone(),
             gdp_bn: get_vec("macro.gdp_nominal_usd", 1e9),
@@ -75,14 +95,19 @@ fn main() -> Result<()> {
             growth_pct: get_vec("macro.gdp_real_growth_pct", 1.0),
             gov_spend_gdp: get_vec("fiscal.gov_spending_pct_gdp", 1.0),
             unemployment_pct: get_vec("labor.unemployment_pct", 1.0),
-            population_m: 0.0,
+            population_m,
+            gdp_per_capita_ppp: get_opt_vec("macro.gdp_per_capita_ppp_usd", 1.0),
+            gov_debt_gdp: get_opt_vec("fiscal.gov_debt_pct_gdp", 1.0),
+            fiscal_balance_gdp: get_opt_vec("fiscal.fiscal_balance_pct_gdp", 1.0),
+            fx_reserves_bn: get_opt_vec("monetary.fx_reserves_usd", 1e9),
+            current_account_gdp: get_opt_vec("external.current_account_pct_gdp", 1.0),
         };
         macro_series.insert(iso, series);
     }
 
     let generated_at = fx_rates.as_of_date.to_string();
     let cache = TerminalCache {
-        schema_version: "2.0.0".to_string(),
+        schema_version: "2.1.0".to_string(),
         generated_at,
         baseline_year: manifest.baseline_year,
         horizon: manifest.target_horizon,
