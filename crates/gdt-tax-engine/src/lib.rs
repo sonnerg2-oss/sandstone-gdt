@@ -140,7 +140,7 @@ pub fn compare_countries_usd(profiles: &[TaxProfile], fx: &FxRateTable, annual_g
             annual_net_local: sim.annual_net_local, effective_tax_rate_pct: sim.effective_tax_rate_pct, total_tax_wedge_pct: sim.total_tax_wedge_pct,
         });
     }
-    rows.sort_by(|a, b| b.annual_net_usd.cmp(&a.annual_net_usd));
+    rows.sort_by_key(|a| std::cmp::Reverse(a.annual_net_usd));
     Ok(rows)
 }
 

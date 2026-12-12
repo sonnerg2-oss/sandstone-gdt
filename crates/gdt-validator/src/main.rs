@@ -74,7 +74,7 @@ fn main() -> Result<()> {
                 if b.up_to_local.is_some() { bail!("{}: final bracket must be null", profile.country_iso3); }
             } else {
                 let curr = b.up_to_local.context("Non-final bracket cannot be null")?;
-                if curr <= Decimal::ZERO || prev.map(|p| curr <= p).unwrap_or(false) { bail!("{}: non-ascending", profile.country_iso3); }
+                if curr <= Decimal::ZERO || prev.is_some_and(|p| curr <= p) { bail!("{}: non-ascending", profile.country_iso3); }
                 prev = Some(curr);
             }
         }
