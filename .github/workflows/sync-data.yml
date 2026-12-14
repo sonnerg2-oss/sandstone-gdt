@@ -2,15 +2,20 @@ name: Scheduled ETL - Sync 2019-2026 Top 100 Data & FX
 
 on:
   schedule:
-    - cron: '0 4 * * 1'
+    - cron: '17 5 * * 1-5'
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: "sync-data-etl"
+  cancel-in-progress: false
+
 jobs:
   sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 240
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -18,17 +23,49 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
       - name: Cache Cargo artifacts
         uses: Swatinem/rust-cache@v2
-      - name: Run 11-indicator World Bank + IMF WEO + FX ETL
-        run: cargo run --release --bin gdt-etl -- --date-range 2019:2026
-      - name: Export ZSTD Parquet timeseries for DuckDB-Wasm
+      - name: Build ETL, cache-builder & validator binaries
+        run: cargo build --release --bin gdt-etl --bin gdt-cache-builder --bin gdt-validator
+      - name: Setup DuckDB Python venv
         run: |
           python3 -m venv /tmp/gdt-pq
           /tmp/gdt-pq/bin/pip install --quiet duckdb
-          /tmp/gdt-pq/bin/python scripts/export_parquet.py
-      - name: Rebuild terminal_cache.v1.json
-        run: cargo run --release --bin gdt-cache-builder
-      - name: Validate 100 countries across 7 layers
-        run: cargo run --release --bin gdt-validator
+      - name: Run ETL, Parquet, Cache & Validator (3x5m retry, 1h cooldown)
+        shell: bash
+        run: |
+          MAX_CYCLES=3
+          MAX_ATTEMPTS=3
+          RETRY_WAIT_SEC=300
+          COOLDOWN_WAIT_SEC=3600
+
+          run_pipeline() {
+            ./target/release/gdt-etl --date-range 2019:2026 &&
+            /tmp/gdt-pq/bin/python scripts/export_parquet.py &&
+            ./target/release/gdt-cache-builder &&
+            ./target/release/gdt-validator
+          }
+
+          for cycle in $(seq 1 "$MAX_CYCLES"); do
+            for attempt in $(seq 1 "$MAX_ATTEMPTS"); do
+              echo "[$(date -u +%FT%TZ)] Cycle ${cycle}/${MAX_CYCLES} — Attempt ${attempt}/${MAX_ATTEMPTS} starting..."
+              if run_pipeline; then
+                echo "[$(date -u +%FT%TZ)] Pipeline succeeded on cycle ${cycle}, attempt ${attempt}."
+                exit 0
+              fi
+              echo "::warning::Cycle ${cycle}/${MAX_CYCLES} attempt ${attempt}/${MAX_ATTEMPTS} failed."
+              if [ "$attempt" -lt "$MAX_ATTEMPTS" ]; then
+                echo "[$(date -u +%FT%TZ)] Waiting ${RETRY_WAIT_SEC}s (5 min) before retry..."
+                sleep "$RETRY_WAIT_SEC"
+              fi
+            done
+
+            if [ "$cycle" -lt "$MAX_CYCLES" ]; then
+              echo "::warning::All ${MAX_ATTEMPTS} attempts failed in cycle ${cycle}. Pausing ${COOLDOWN_WAIT_SEC}s (1 hour) in standby before next cycle..."
+              sleep "$COOLDOWN_WAIT_SEC"
+            fi
+          done
+
+          echo "::error::ETL pipeline failed after ${MAX_CYCLES} cycles (${MAX_ATTEMPTS} attempts each)."
+          exit 1
       - name: Commit and push updated data
         run: |
           git config user.name "gdt-bot"
